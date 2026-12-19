@@ -57,12 +57,12 @@ bulk mail (one call can carry 100k recipients).
 - Prometheus `/metrics` and alert rules, data retention (bodies after 7 days, logs after a year), TLS certificates
   reloaded on renewal, systemd unit, Caddyfile, Dockerfile, backup script
 
-## Run it locally (build in WSL; Windows Application Control blocks cargo build scripts)
+## Run it locally
 
 ```bash
 docker compose up -d                                   # Postgres on 127.0.0.1:5433
 cp .env.example .env                                   # fill MASTER_KEY and SIGNING_SECRET with `cargo run -- gen-secret`
-export PATH=$HOME/.cargo/bin:$PATH CARGO_TARGET_DIR=$HOME/.cache/smtp-iq-target
+
 (cd web && npm ci && npm run build)                    # dashboard -> web/dist
 cargo run -- sink &                                    # fake receiving server on 127.0.0.1:2525 (MX_OVERRIDE points here)
 cargo run -- user-add you@example.com --operator       # prints a link to set your password

@@ -1,18 +1,38 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-dark.svg">
-    <img src="docs/assets/hero-light.svg" alt="Daak: your mail, straight to the inbox. An email service written from scratch in Rust." width="100%">
+    <img src="docs/assets/hero-light.svg" alt="Daak: your mail, straight to the inbox. The email API with its own delivery engine." width="100%">
   </picture>
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Rust-2024-c8371d?style=flat-square&logo=rust&logoColor=white" alt="Rust 2024">
-  <img src="https://img.shields.io/badge/Postgres-is%20the%20queue-17140f?style=flat-square&logo=postgresql&logoColor=white" alt="Postgres is the queue">
+  <img src="https://img.shields.io/badge/status-pre--launch-c8371d?style=flat-square" alt="Status: pre-launch">
   <img src="https://img.shields.io/badge/API%20·%20SMTP%20·%20MCP-17140f?style=flat-square" alt="API, SMTP and MCP">
-  <img src="https://img.shields.io/badge/status-in%20development-e0a32a?style=flat-square" alt="Status: in development">
+  <img src="https://img.shields.io/badge/built%20in-Rust-17140f?style=flat-square&logo=rust&logoColor=white" alt="Built in Rust">
 </p>
 
-**Daak** (डाक, "post") is an email sending service with its own delivery engine. It talks straight to the recipient's mail server. No SendGrid, no SES, no relay.
+<p align="center">
+  <b>Daak</b> (डाक, "post") is email sending as a service.<br>
+  One API for receipts, alerts and newsletters, delivered by our own engine. No relay in between.
+</p>
+
+<p align="center">
+  <a href="docs/API.md"><b>API reference</b></a> &nbsp;·&nbsp;
+  <a href="sdks/python"><b>Python</b></a> &nbsp;·&nbsp;
+  <a href="sdks/typescript"><b>TypeScript</b></a> &nbsp;·&nbsp;
+  <a href="docs/OVERVIEW.md"><b>Overview</b></a>
+</p>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/features-dark.svg">
+  <img src="docs/assets/features-light.svg" alt="Broadcasts to 100,000 people in one call, IP warmup, signed webhooks, 20 MCP tools for AI assistants, one-click unsubscribe, and test mode" width="100%">
+</picture>
+
+## Send an email
+
+<img src="docs/assets/terminal.svg" alt="A message is queued, deferred by a 451 reply, then sent with a 250" width="100%">
+
+## Straight to their server
 
 <p align="center">
   <picture>
@@ -21,18 +41,7 @@
   </picture>
 </p>
 
-## One call, every outcome
-
-<img src="docs/assets/terminal.svg" alt="A message is queued, deferred by a 451 reply, then sent with a 250" width="100%">
-
-## What's inside
-
-| | |
-|---|---|
-| **Engine** | Own SMTP client, DKIM, MTA-STS, retries, crash-safe queue |
-| **Reputation** | Per-provider IP warmup, throttling, automatic pauses |
-| **Product** | Broadcasts, templates, webhooks, tracking, suppressions, teams |
-| **Clients** | [Python](sdks/python), [TypeScript](sdks/typescript), SMTP, and an MCP server for AI assistants |
+## See everything
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="site/img/dashboard-dark.png">
@@ -58,4 +67,9 @@ cargo run -- serve                                # http://127.0.0.1:8080
 
 </details>
 
-[Overview](docs/OVERVIEW.md) · [API](docs/API.md) · [Deploy](docs/DEPLOY.md) · [Brand](docs/BRAND.md)
+---
+
+<p align="center">
+  <sub>Daak is an independent product, designed and built by <a href="https://github.com/Tushar-exists">Tushar Kumar Bhushan</a>.<br>
+  © 2026 Tushar Kumar Bhushan. All rights reserved. The source is public to read; please ask before reusing it.</sub>
+</p>

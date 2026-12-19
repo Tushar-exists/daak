@@ -201,9 +201,9 @@ async fn dashboard_and_operator() {
     sqlx::query("update tenants set review_broadcasts = false where id = $1::uuid").bind(&shop_id).execute(&h.pool).await.unwrap();
 
     // Operator onboarding from the console: active account + owner invite.
-    let (code, _, nt) = web(&h, "POST", "/admin/tenants", Some(json!({ "name": "Engage", "owner_email": "owner@engage.test", "transactional_allowed": true })), Some(&ops), true).await;
+    let (code, _, nt) = web(&h, "POST", "/admin/tenants", Some(json!({ "name": "Globex", "owner_email": "owner@globex.test", "transactional_allowed": true })), Some(&ops), true).await;
     assert_eq!(code, StatusCode::CREATED, "{nt}");
-    let (_, owner, me) = web(&h, "POST", "/auth/accept", Some(json!({ "token": token_of(nt["invite_url"].as_str().unwrap()), "password": "engage owner pw" })), None, true).await;
+    let (_, owner, me) = web(&h, "POST", "/auth/accept", Some(json!({ "token": token_of(nt["invite_url"].as_str().unwrap()), "password": "globex owner pw" })), None, true).await;
     assert_eq!(me["tenant"]["status"], "active");
     assert_eq!(me["tenant"]["transactional_allowed"], true);
     let owner = owner.unwrap();
