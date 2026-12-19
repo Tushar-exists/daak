@@ -1,0 +1,1343 @@
+openapi: 3.1.0
+info:
+  title: Daak API
+  version: "1.0"
+  description: |
+    Public /v1 API of Daak, an email sending service. The prose reference with behaviour, limits and
+    examples is docs/API.md. Every 4xx/5xx response is `{"error": "..."}`.
+servers:
+  - url: https://api.smtpiq.example
+    description: Example; each deployment has its own base URL.
+security:
+  - bearerAuth: []
+tags:
+  - name: Sending
+  - name: Activity
+  - name: Templates
+  - name: Domains
+  - name: Account
+  - name: Webhooks
+
+paths:
+  /v1/messages:
+    post:
+      tags: [Sending]
+      operationId: sendMessage
+      summary: Send one message to 1-50 recipients
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SendRequest" }
+            example:
+              from: "Acme Billing <billing@mail.example.com>"
+              to: "Ann Lee <ann@example.net>"
+              subject: "Your receipt for order {{order.id}}"
+              html: "<p>Hi {{name}}, thanks for your order.</p>"
+              vars: { name: Ann, order: { id: "1042" } }
+              lane: transactional
+              metadata: { order_id: "1042" }
+      responses:
+        "202":
+          description: Accepted
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SendResponse" }
+        "200":
+          description: Replay of an earlier request with the same Idempotency-Key and body
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SendResponse" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/Invalid" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+    get:
+      tags: [Activity]
+      operationId: listMessages
+      summary: List messages, newest first
+      parameters:
+        - name: state
+          in: query
+          schema: { $ref: "#/components/schemas/MessageState" }
+        - name: to
+          in: query
+          description: Exact recipient address, case-insensitive.
+          schema: { type: string }
+        - name: q
+          in: query
+          description: Recipient contains this text, case-insensitive; % and _ match literally.
+          schema: { type: string }
+        - name: broadcast_id
+          in: query
+          schema: { type: string, format: uuid }
+        - name: since
+          in: query
+          schema: { type: string, format: date-time }
+        - name: until
+          in: query
+          schema: { type: string, format: date-time }
+        - name: before
+          in: query
+          description: Cursor, the previous page's next_before.
+          schema: { type: string, format: uuid }
+        - name: limit
+          in: query
+          description: Clamped to 1-500.
+          schema: { type: integer, default: 50 }
+      responses:
+        "200":
+          description: A page of messages
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MessagePage" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "422": { $ref: "#/components/responses/Invalid" }
+
+  /v1/messages/batch:
+    post:
+      tags: [Sending]
+      operationId: sendBatch
+      summary: Send up to 500 different messages, all or nothing
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [messages]
+              properties:
+                messages:
+                  type: array
+                  minItems: 1
+                  maxItems: 500
+                  items: { $ref: "#/components/schemas/SendRequest" }
+      responses:
+        "202":
+          description: Accepted
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BatchResponse" }
+        "200":
+          description: Replay
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BatchResponse" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/Invalid" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+
+  /v1/messages/{id}:
+    get:
+      tags: [Activity]
+      operationId: getMessage
+      summary: One message with its event trail
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: The message
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MessageDetail" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /v1/broadcasts:
+    post:
+      tags: [Sending]
+      operationId: createBroadcast
+      summary: One content to up to 100,000 recipients with per-recipient vars
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/BroadcastRequest" }
+      responses:
+        "202":
+          description: Accepted
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Broadcast" }
+        "200":
+          description: Replay
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Broadcast" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/Invalid" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+    get:
+      tags: [Activity]
+      operationId: listBroadcasts
+      summary: List broadcasts, newest first
+      parameters:
+        - name: before
+          in: query
+          description: Cursor, the previous page's next_before (a created_at).
+          schema: { type: string, format: date-time }
+        - name: limit
+          in: query
+          description: Clamped to 1-100.
+          schema: { type: integer, default: 20 }
+      responses:
+        "200":
+          description: A page of broadcasts
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, next_before]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: "#/components/schemas/Broadcast" }
+                  next_before: { type: [string, "null"], format: date-time }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /v1/broadcasts/{id}:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    get:
+      tags: [Sending]
+      operationId: getBroadcast
+      summary: A broadcast with counts by state
+      responses:
+        "200":
+          description: The broadcast
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Broadcast" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    delete:
+      tags: [Sending]
+      operationId: cancelBroadcast
+      summary: Cancel every message not yet handed to a receiving server
+      responses:
+        "200":
+          description: The broadcast after cancelling
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Broadcast" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /v1/events:
+    get:
+      tags: [Activity]
+      operationId: listEvents
+      summary: Event feed in id order, for reconciliation
+      parameters:
+        - name: after
+          in: query
+          description: Return events with a larger id. Default 0.
+          schema: { type: integer, format: int64 }
+        - name: type
+          in: query
+          schema: { $ref: "#/components/schemas/EventType" }
+        - name: limit
+          in: query
+          description: Clamped to 1-1000.
+          schema: { type: integer, default: 100 }
+      responses:
+        "200":
+          description: A page of events
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EventPage" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /v1/stats:
+    get:
+      tags: [Activity]
+      operationId: getStats
+      summary: Event counts per UTC day, totals and rates
+      parameters:
+        - name: days
+          in: query
+          description: Clamped to 1-90.
+          schema: { type: integer, default: 30 }
+      responses:
+        "200":
+          description: Stats
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Stats" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /v1/me:
+    get:
+      tags: [Account]
+      operationId: getMe
+      summary: The account of this API key
+      responses:
+        "200":
+          description: Account
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Me" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /v1/api-keys:
+    post:
+      tags: [Account]
+      operationId: createApiKey
+      summary: Create an API key (shown once)
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CreatedApiKey" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "422": { $ref: "#/components/responses/Invalid" }
+    get:
+      tags: [Account]
+      operationId: listApiKeys
+      summary: List API keys (without the secret part)
+      responses:
+        "200":
+          description: Keys
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: "#/components/schemas/ApiKey" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /v1/api-keys/{id}:
+    delete:
+      tags: [Account]
+      operationId: revokeApiKey
+      summary: Revoke an API key
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "204": { description: Revoked }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /v1/suppressions:
+    post:
+      tags: [Account]
+      operationId: addSuppression
+      summary: Add or overwrite this account's suppression for an address
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email: { type: string, format: email }
+                reason:
+                  type: string
+                  enum: [manual, unsubscribe, complaint]
+                  default: manual
+                scope:
+                  type: string
+                  enum: [all, bulk]
+                  default: all
+      responses:
+        "204": { description: Saved }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "422": { $ref: "#/components/responses/Invalid" }
+    get:
+      tags: [Account]
+      operationId: listSuppressions
+      summary: This account's suppressions, newest first (global entries are not listed)
+      parameters:
+        - name: before
+          in: query
+          schema: { type: string, format: date-time }
+        - name: limit
+          in: query
+          description: Clamped to 1-1000.
+          schema: { type: integer, default: 100 }
+      responses:
+        "200":
+          description: A page of suppressions
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, next_before]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: "#/components/schemas/Suppression" }
+                  next_before: { type: [string, "null"], format: date-time }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /v1/suppressions/{email}:
+    parameters:
+      - name: email
+        in: path
+        required: true
+        schema: { type: string }
+    get:
+      tags: [Account]
+      operationId: getSuppression
+      summary: Every suppression blocking this address for this account, global ones included
+      responses:
+        "200":
+          description: Lookup result
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SuppressionLookup" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+    delete:
+      tags: [Account]
+      operationId: deleteSuppression
+      summary: Remove this account's entry
+      responses:
+        "204": { description: Removed }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409":
+          description: Only a global (hard bounce) entry exists; it can't be removed
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+
+  /v1/domains:
+    post:
+      tags: [Domains]
+      operationId: createDomain
+      summary: Register a sending domain
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string, example: mail.example.com }
+      responses:
+        "201":
+          description: Created, with the DNS records to publish
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Domain" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/Invalid" }
+    get:
+      tags: [Domains]
+      operationId: listDomains
+      summary: List domains
+      responses:
+        "200":
+          description: Domains
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: "#/components/schemas/Domain" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /v1/domains/{id}:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    patch:
+      tags: [Domains]
+      operationId: updateDomain
+      summary: Set or clear the tracking host; re-runs DNS checks
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [tracking_host]
+              properties:
+                tracking_host:
+                  type: [string, "null"]
+                  description: A subdomain of the domain, e.g. links.mail.example.com; null removes it.
+      responses:
+        "200":
+          description: Domain with updated checks
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Domain" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/Invalid" }
+        "502":
+          description: Saved, but the DNS check failed; call verify again
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+    get:
+      tags: [Domains]
+      operationId: getDomain
+      summary: One domain
+      responses:
+        "200":
+          description: Domain
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Domain" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    delete:
+      tags: [Domains]
+      operationId: deleteDomain
+      summary: Delete a domain that has never sent mail
+      responses:
+        "204": { description: Deleted }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+
+  /v1/domains/{id}/verify:
+    post:
+      tags: [Domains]
+      operationId: verifyDomain
+      summary: Check the DNS records now
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Domain with updated checks
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Domain" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "502":
+          description: A DNS lookup failed; try again
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+
+  /v1/templates:
+    post:
+      tags: [Templates]
+      operationId: createTemplate
+      summary: Create a template
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TemplateRequest" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Template" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/Invalid" }
+    get:
+      tags: [Templates]
+      operationId: listTemplates
+      summary: List templates, by name
+      responses:
+        "200":
+          description: Templates
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: "#/components/schemas/Template" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /v1/templates/{id}:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    get:
+      tags: [Templates]
+      operationId: getTemplate
+      summary: One template
+      responses:
+        "200":
+          description: Template
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Template" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    put:
+      tags: [Templates]
+      operationId: updateTemplate
+      summary: Replace a template
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TemplateRequest" }
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Template" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/Invalid" }
+    delete:
+      tags: [Templates]
+      operationId: deleteTemplate
+      summary: Delete a template
+      responses:
+        "204": { description: Deleted }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /v1/templates/preview:
+    post:
+      tags: [Templates]
+      operationId: previewDraft
+      summary: Render unsaved content with sample vars
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [subject]
+              properties:
+                subject: { type: string }
+                text: { type: [string, "null"] }
+                html: { type: [string, "null"] }
+                vars: { type: object, additionalProperties: true }
+      responses:
+        "200":
+          description: Rendered content ({{unsubscribe_url}} becomes <base>/u/preview)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TemplatePreview" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "422": { $ref: "#/components/responses/Invalid" }
+
+  /v1/templates/{id}/preview:
+    post:
+      tags: [Templates]
+      operationId: previewTemplate
+      summary: Render a template with sample vars
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                vars: { type: object, additionalProperties: true }
+      responses:
+        "200":
+          description: Rendered content
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TemplatePreview" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /v1/webhooks:
+    post:
+      tags: [Webhooks]
+      operationId: createWebhook
+      summary: Register an endpoint (the secret is shown once)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [url]
+              properties:
+                url: { type: string, format: uri, description: "https:// on a public host" }
+                events:
+                  type: array
+                  description: Empty or omitted means every event type.
+                  items: { $ref: "#/components/schemas/EventType" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, url, events, secret]
+                properties:
+                  id: { type: string, format: uuid }
+                  url: { type: string }
+                  events:
+                    type: array
+                    items: { $ref: "#/components/schemas/EventType" }
+                  secret: { type: string, pattern: "^whsec_" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "422": { $ref: "#/components/responses/Invalid" }
+    get:
+      tags: [Webhooks]
+      operationId: listWebhooks
+      summary: List endpoints
+      responses:
+        "200":
+          description: Endpoints
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: "#/components/schemas/Webhook" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /v1/webhooks/{id}:
+    patch:
+      tags: [Webhooks]
+      operationId: updateWebhook
+      summary: Change URL, event filter, or enabled state
+      description: |
+        enabled=true clears disabled_at and failing_since; enabled=false disables the endpoint. Events that
+        happen while disabled are never delivered later; backfill them from GET /v1/events.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                url: { type: string, format: uri }
+                events:
+                  type: array
+                  description: Empty means every event type.
+                  items: { $ref: "#/components/schemas/EventType" }
+                enabled: { type: boolean, description: "true fails with 422 if 10 webhooks are already active" }
+      responses:
+        "200":
+          description: The updated endpoint
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Webhook" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Invalid" }
+    delete:
+      tags: [Webhooks]
+      operationId: deleteWebhook
+      summary: Delete an endpoint
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "204": { description: Deleted }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /v1/webhooks/{id}/rotate:
+    post:
+      tags: [Webhooks]
+      operationId: rotateWebhookSecret
+      summary: New secret; the old one keeps signing for 24 hours. Re-enables a disabled endpoint.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: New secret
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, secret]
+                properties:
+                  id: { type: string, format: uuid }
+                  secret: { type: string, pattern: "^whsec_" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /v1/webhooks/{id}/test:
+    post:
+      tags: [Webhooks]
+      operationId: testWebhook
+      summary: Send a signed webhook.test event now
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: What the endpoint answered
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [delivered, error]
+                properties:
+                  delivered: { type: boolean }
+                  error: { type: [string, "null"] }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /v1/webhooks/{id}/deliveries:
+    get:
+      tags: [Webhooks]
+      operationId: listWebhookDeliveries
+      summary: The latest 100 deliveries to an endpoint
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Deliveries, newest first
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: "#/components/schemas/WebhookDelivery" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+webhooks:
+  messageEvent:
+    post:
+      summary: An event, POSTed to your endpoint
+      description: |
+        Signed per Standard Webhooks. Verify HMAC-SHA256 over "{webhook-id}.{webhook-timestamp}.{raw body}" with the
+        base64-decoded part of the whsec_ secret. Answer 2xx within 10 s; retries after 5 s, 5 min, 30 min, 2 h,
+        5 h, 10 h, 10 h.
+      parameters:
+        - name: webhook-id
+          in: header
+          required: true
+          description: evt_<event id>; the same on retries.
+          schema: { type: string }
+        - name: webhook-timestamp
+          in: header
+          required: true
+          schema: { type: string, description: Unix seconds }
+        - name: webhook-signature
+          in: header
+          required: true
+          description: One or two space-separated "v1,<base64>" entries.
+          schema: { type: string }
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/WebhookPayload" }
+      responses:
+        "200": { description: Stored; any 2xx works }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: An API key, `sq_...`.
+
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: false
+      description: |
+        Same key and byte-identical body replays the original result with 200; same key with a different body
+        is 409. Keys are per account.
+      schema: { type: string }
+
+  responses:
+    Unauthorized:
+      description: Missing or invalid API key
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Forbidden:
+      description: Account paused or under review
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    NotFound:
+      description: Not found in this account
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Conflict:
+      description: Idempotency conflict, duplicate, or blocked delete
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Invalid:
+      description: Validation failed
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    TooManyRequests:
+      description: Rate limit (with Retry-After) or daily quota (without)
+      headers:
+        Retry-After:
+          description: Seconds to wait; only on the request rate limit.
+          schema: { type: integer }
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
+
+    Lane:
+      type: string
+      enum: [transactional, bulk]
+
+    MessageState:
+      type: string
+      enum: [queued, sending, deferred, sent, bounced, dropped, expired, cancelled, held]
+
+    EventType:
+      type: string
+      enum: [queued, sent, deferred, bounced, dropped, expired, cancelled, unsubscribed, complained, opened, clicked]
+
+    BounceKind:
+      type: string
+      enum: [bad_mailbox, mailbox_full, policy, other]
+
+    Mailbox:
+      type: string
+      description: '"a@example.com" or "Name <a@example.com>"'
+
+    Attachment:
+      type: object
+      required: [filename, content]
+      properties:
+        filename: { type: string, minLength: 1, maxLength: 255 }
+        content: { type: string, contentEncoding: base64 }
+        content_type: { type: string, description: Guessed from the extension when omitted }
+        content_id: { type: string, maxLength: 100, description: Makes it inline (cid:...) }
+
+    MessageContent:
+      type: object
+      required: [from]
+      properties:
+        from: { $ref: "#/components/schemas/Mailbox" }
+        subject: { type: string, maxLength: 998, description: Required unless template_id }
+        text: { type: string }
+        html: { type: string }
+        template_id: { type: string, format: uuid, description: Excludes subject/text/html }
+        reply_to:
+          oneOf:
+            - $ref: "#/components/schemas/Mailbox"
+            - type: array
+              maxItems: 5
+              items: { $ref: "#/components/schemas/Mailbox" }
+        headers:
+          type: object
+          maxProperties: 30
+          additionalProperties: { type: string, maxLength: 998 }
+        attachments:
+          type: array
+          items: { $ref: "#/components/schemas/Attachment" }
+        lane: { $ref: "#/components/schemas/Lane" }
+        metadata: { type: object, additionalProperties: true }
+        send_at: { type: string, format: date-time, description: At most 30 days ahead }
+        track:
+          type: object
+          properties:
+            opens: { type: boolean }
+            clicks: { type: boolean }
+
+    SendRequest:
+      allOf:
+        - $ref: "#/components/schemas/MessageContent"
+        - type: object
+          required: [to]
+          properties:
+            to:
+              oneOf:
+                - $ref: "#/components/schemas/Mailbox"
+                - type: array
+                  minItems: 1
+                  items: { $ref: "#/components/schemas/Mailbox" }
+            cc:
+              oneOf:
+                - $ref: "#/components/schemas/Mailbox"
+                - type: array
+                  items: { $ref: "#/components/schemas/Mailbox" }
+            bcc:
+              oneOf:
+                - $ref: "#/components/schemas/Mailbox"
+                - type: array
+                  items: { $ref: "#/components/schemas/Mailbox" }
+            vars: { type: object, additionalProperties: true }
+
+    BroadcastRequest:
+      allOf:
+        - $ref: "#/components/schemas/MessageContent"
+        - type: object
+          required: [recipients]
+          properties:
+            recipients:
+              type: array
+              minItems: 1
+              maxItems: 100000
+              items:
+                type: object
+                required: [to]
+                properties:
+                  to: { $ref: "#/components/schemas/Mailbox" }
+                  vars: { type: object, additionalProperties: true }
+
+    QueuedRow:
+      type: object
+      required: [id, to, state, detail]
+      properties:
+        id: { type: string, format: uuid }
+        to: { type: string }
+        state: { type: string, enum: [queued, dropped], description: "Current state on a replay" }
+        detail: { type: [string, "null"], description: '"suppressed: <reason>" when dropped' }
+
+    SendResponse:
+      type: object
+      required: [id, state, lane, detail, messages]
+      properties:
+        id: { type: string, format: uuid }
+        state: { type: string }
+        lane: { $ref: "#/components/schemas/Lane" }
+        detail: { type: [string, "null"] }
+        messages:
+          type: array
+          items: { $ref: "#/components/schemas/QueuedRow" }
+
+    BatchResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            allOf:
+              - $ref: "#/components/schemas/QueuedRow"
+              - type: object
+                required: [index]
+                properties:
+                  index: { type: integer }
+
+    Message:
+      type: object
+      required: [id, to, from, subject, state, lane, broadcast_id, attempts, last_reply, metadata, source, created_at, updated_at]
+      properties:
+        id: { type: string, format: uuid }
+        to: { type: string }
+        from: { type: string }
+        subject: { type: [string, "null"] }
+        state: { $ref: "#/components/schemas/MessageState" }
+        lane: { $ref: "#/components/schemas/Lane" }
+        broadcast_id: { type: [string, "null"], format: uuid }
+        attempts: { type: integer }
+        last_reply: { type: [string, "null"] }
+        metadata: { type: object, additionalProperties: true }
+        source: { type: string, enum: [api, broadcast, smtp] }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+
+    MessageEvent:
+      type: object
+      required: [id, type, smtp_code, enhanced_code, bounce_kind, detail, at]
+      properties:
+        id: { type: integer, format: int64 }
+        type: { $ref: "#/components/schemas/EventType" }
+        smtp_code: { type: [integer, "null"] }
+        enhanced_code: { type: [string, "null"] }
+        bounce_kind:
+          oneOf:
+            - $ref: "#/components/schemas/BounceKind"
+            - type: "null"
+        detail: { type: [string, "null"] }
+        at: { type: string, format: date-time }
+
+    MessageDetail:
+      allOf:
+        - $ref: "#/components/schemas/Message"
+        - type: object
+          required: [events]
+          properties:
+            events:
+              type: array
+              items: { $ref: "#/components/schemas/MessageEvent" }
+
+    MessagePage:
+      type: object
+      required: [data, next_before]
+      properties:
+        data:
+          type: array
+          items: { $ref: "#/components/schemas/Message" }
+        next_before: { type: [string, "null"], format: uuid }
+
+    Event:
+      allOf:
+        - $ref: "#/components/schemas/MessageEvent"
+        - type: object
+          required: [message_id, to, metadata]
+          properties:
+            message_id: { type: string, format: uuid }
+            to: { type: [string, "null"] }
+            metadata: { type: [object, "null"], additionalProperties: true }
+
+    EventPage:
+      type: object
+      required: [data, next_after]
+      properties:
+        data:
+          type: array
+          items: { $ref: "#/components/schemas/Event" }
+        next_after: { type: [integer, "null"], format: int64 }
+
+    Broadcast:
+      type: object
+      required: [id, subject, from, total, send_at, cancelled_at, created_at, review_state, counts]
+      properties:
+        id: { type: string, format: uuid }
+        subject: { type: string }
+        from: { type: string }
+        total: { type: integer }
+        send_at: { type: string, format: date-time }
+        cancelled_at: { type: [string, "null"], format: date-time }
+        created_at: { type: string, format: date-time }
+        review_state:
+          type: [string, "null"]
+          enum: [pending, approved, rejected, null]
+          description: null when the broadcast needs no operator review
+        counts:
+          type: object
+          description: Messages by state
+          additionalProperties: { type: integer }
+
+    Stats:
+      type: object
+      required: [days, totals, rates]
+      properties:
+        days:
+          type: array
+          items:
+            type: object
+            required: [day]
+            properties:
+              day: { type: string, format: date }
+            additionalProperties: { type: integer }
+        totals:
+          type: object
+          description: Event counts plus `accepted` (recipients counted against the daily quota)
+          additionalProperties: { type: integer }
+        rates:
+          type: object
+          properties:
+            delivery: { type: [number, "null"] }
+            bounce: { type: [number, "null"] }
+            complaint: { type: [number, "null"] }
+            open: { type: [number, "null"] }
+            click: { type: [number, "null"] }
+            unsubscribe: { type: [number, "null"] }
+
+    TemplatePreview:
+      type: object
+      required: [subject, text, html]
+      properties:
+        subject: { type: string }
+        text: { type: [string, "null"] }
+        html: { type: [string, "null"] }
+
+    TemplateRequest:
+      type: object
+      required: [name, subject]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 100 }
+        subject: { type: string, minLength: 1, maxLength: 998 }
+        text: { type: [string, "null"] }
+        html: { type: [string, "null"] }
+
+    Template:
+      type: object
+      required: [id, name, subject, text, html, created_at, updated_at]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        subject: { type: string }
+        text: { type: [string, "null"] }
+        html: { type: [string, "null"] }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+
+    DnsRecord:
+      type: object
+      required: [purpose, type, host, value]
+      properties:
+        purpose: { type: string, enum: [dkim, return_path, return_path_spf, dmarc, tracking] }
+        type: { type: string, enum: [TXT, MX, CNAME] }
+        host: { type: string }
+        value: { type: string }
+        priority: { type: integer }
+        note: { type: string }
+
+    Domain:
+      type: object
+      required: [id, name, verified, verified_at, checks, last_checked_at, records, tracking_host, tracking_verified]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        verified: { type: boolean }
+        verified_at: { type: [string, "null"], format: date-time }
+        checks:
+          type: object
+          description: Empty until the first check
+          properties:
+            dkim: { type: boolean }
+            return_path_mx: { type: boolean }
+            return_path_spf: { type: boolean }
+            dmarc: { type: boolean }
+            tracking: { type: boolean, description: Only when a tracking host is set; never gates sending }
+        last_checked_at: { type: [string, "null"], format: date-time }
+        records:
+          type: array
+          items: { $ref: "#/components/schemas/DnsRecord" }
+        tracking_host: { type: [string, "null"] }
+        tracking_verified: { type: boolean }
+
+    Me:
+      type: object
+      required: [id, name, status, pool, transactional_allowed, today]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        status: { type: string, enum: [active, pending, paused, rejected] }
+        pool: { type: string }
+        transactional_allowed: { type: boolean }
+        today:
+          type: object
+          additionalProperties: { type: integer }
+
+    ApiKey:
+      type: object
+      required: [id, prefix, created_at, revoked_at]
+      properties:
+        id: { type: string, format: uuid }
+        prefix: { type: string }
+        created_at: { type: string, format: date-time }
+        revoked_at: { type: [string, "null"], format: date-time }
+
+    CreatedApiKey:
+      type: object
+      required: [id, prefix, key]
+      properties:
+        id: { type: string, format: uuid }
+        prefix: { type: string }
+        key: { type: string, pattern: "^sq_" }
+
+    Suppression:
+      type: object
+      required: [email, reason, scope, created_at]
+      properties:
+        email: { type: string }
+        reason: { type: string, enum: [manual, unsubscribe, complaint, hard_bounce, mailbox_full] }
+        scope: { type: string, enum: [all, bulk] }
+        created_at: { type: string, format: date-time }
+
+    SuppressionLookup:
+      type: object
+      required: [email, suppressed, entries]
+      properties:
+        email: { type: string }
+        suppressed: { type: boolean }
+        entries:
+          type: array
+          items:
+            type: object
+            required: [global, reason, scope, created_at]
+            properties:
+              global: { type: boolean }
+              reason: { type: string }
+              scope: { type: string, enum: [all, bulk] }
+              created_at: { type: string, format: date-time }
+
+    Webhook:
+      type: object
+      required: [id, url, events, failing_since, disabled_at]
+      properties:
+        id: { type: string, format: uuid }
+        url: { type: string }
+        events:
+          type: array
+          items: { $ref: "#/components/schemas/EventType" }
+        failing_since: { type: [string, "null"], format: date-time }
+        disabled_at: { type: [string, "null"], format: date-time }
+
+    WebhookDelivery:
+      type: object
+      required: [id, event_id, event_type, status, attempts, last_error, next_try_at, created_at]
+      properties:
+        id: { type: integer, format: int64 }
+        event_id: { type: integer, format: int64 }
+        event_type: { $ref: "#/components/schemas/EventType" }
+        status: { type: string, enum: [pending, delivered, failed] }
+        attempts: { type: integer }
+        last_error: { type: [string, "null"] }
+        next_try_at: { type: string, format: date-time }
+        created_at: { type: string, format: date-time }
+
+    WebhookPayload:
+      type: object
+      required: [type, created_at, data]
+      properties:
+        type:
+          type: string
+          description: '"message.<event type>" or "webhook.test"'
+          example: message.bounced
+        created_at: { type: string, format: date-time }
+        data:
+          type: object
+          description: Empty for webhook.test
+          properties:
+            message_id: { type: string, format: uuid }
+            to: { type: string }
+            broadcast_id: { type: [string, "null"], format: uuid }
+            metadata: { type: object, additionalProperties: true }
+            smtp_code: { type: [integer, "null"] }
+            enhanced_status: { type: [string, "null"] }
+            bounce_kind:
+              oneOf:
+                - $ref: "#/components/schemas/BounceKind"
+                - type: "null"
+            detail: { type: [string, "null"] }

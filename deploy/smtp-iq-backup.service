@@ -1,0 +1,9 @@
+# /etc/systemd/system/smtp-iq-backup.service
+[Unit]
+Description=Daak database backup
+
+[Service]
+Type=oneshot
+User=postgres
+EnvironmentFile=-/etc/smtp-iq/backup.env
+ExecStart=/usr/local/bin/smtp-iq-backup

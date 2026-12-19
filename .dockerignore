@@ -1,0 +1,10 @@
+target
+.env
+.dev-key
+*.pem
+sink-mail
+web/node_modules
+web/dist
+sdks
+reports
+research_notes

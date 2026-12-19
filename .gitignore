@@ -1,0 +1,17 @@
+/target
+.env
+*.pem
+/sink-mail
+.dev-key
+node_modules/
+.playwright-mcp/
+
+# Private working notes, kept local
+/CLAUDE.md
+/LANDING-DESIGN.md
+/PLAN.md
+/docs/CONTEXT.md
+/reports/
+/research_notes/
+__pycache__/
+*.pyc

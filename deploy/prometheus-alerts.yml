@@ -1,0 +1,51 @@
+# Prometheus alert rules for Daak. Scrape: http://127.0.0.1:8080/metrics with
+#   authorization: { credentials: <METRICS_TOKEN> }
+groups:
+  - name: smtp-iq
+    rules:
+      - alert: SmtpIqDown
+        expr: up{job="smtp-iq"} == 0
+        for: 2m
+        labels: { severity: page }
+        annotations: { summary: "Daak is not answering /metrics" }
+
+      - alert: QueueFallingBehind
+        expr: smtpiq_queue_oldest_due_seconds > 900
+        for: 10m
+        labels: { severity: page }
+        annotations: { summary: "Mail is {{ $value | humanizeDuration }} overdue; workers stuck, IPs paused or caps exhausted" }
+
+      - alert: DeferralsHigh
+        expr: sum(smtpiq_events_5m{type="deferred"}) / clamp_min(sum(smtpiq_events_5m{type=~"sent|deferred|bounced"}), 1) > 0.2
+        for: 15m
+        labels: { severity: warn }
+        annotations: { summary: "More than 20% of attempts deferred; check throttles and blocklists" }
+
+      - alert: BouncesHigh
+        expr: sum(smtpiq_events_5m{type="bounced"}) / clamp_min(sum(smtpiq_events_5m{type=~"sent|bounced"}), 1) > 0.05
+        for: 15m
+        labels: { severity: warn }
+        annotations: { summary: "Hard bounces above 5%; a tenant may be sending to a bad list" }
+
+      - alert: IpSitePaused
+        expr: smtpiq_ip_site_paused > 0
+        for: 5m
+        labels: { severity: warn }
+        annotations: { summary: "{{ $value }} (IP, site) pairs paused by throttles or policy blocks; see the operator console" }
+
+      - alert: TenantAutoPaused
+        expr: increase(smtpiq_tenants_paused[30m]) > 0
+        labels: { severity: warn }
+        annotations: { summary: "A tenant was paused (bounces or complaints); review it" }
+
+      - alert: WebhookBacklog
+        expr: smtpiq_webhook_backlog > 10000
+        for: 15m
+        labels: { severity: warn }
+        annotations: { summary: "Webhook deliveries piling up ({{ $value }})" }
+
+      - alert: AbuseReportsWaiting
+        expr: smtpiq_abuse_reports_open > 0
+        for: 4h
+        labels: { severity: warn }
+        annotations: { summary: "Abuse reports unhandled for 4 hours (abuse desk SLA)" }

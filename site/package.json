@@ -1,0 +1,15 @@
+{
+  "name": "daak-site",
+  "private": true,
+  "description": "Daak public site. Plain HTML/CSS; only the 3D post box is bundled.",
+  "scripts": {
+    "build": "npm run build:3d && npm run build:docs",
+    "build:3d": "esbuild src/postbox3d.js --bundle --minify --format=esm --target=es2020 --outfile=js/postbox3d.js",
+    "build:docs": "node scripts/build-docs.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.0",
+    "marked": "18.4.2",
+    "three": "0.187.0"
+  }
+}

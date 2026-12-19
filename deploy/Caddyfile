@@ -1,0 +1,60 @@
+# /etc/caddy/Caddyfile — HTTPS for the API, dashboard, unsubscribe and tracking links (automatic ACME certs).
+# Replace app.example.com with your PUBLIC_BASE_URL host. The same certificate serves SMTP TLS:
+#   TLS_CERT_FILE=/var/lib/caddy/.local/share/caddy/certificates/acme-v02.api.letsencrypt.org-directory/app.example.com/app.example.com.crt
+#   TLS_KEY_FILE=/var/lib/caddy/.local/share/caddy/certificates/acme-v02.api.letsencrypt.org-directory/app.example.com/app.example.com.key
+# (smtp-iq reloads them when Caddy renews). For SMTP on mta1.example.com, add that name below too and point the files at it.
+#
+# Caddy's cert files are private to the caddy user; give smtpiq read access:
+#   setfacl -R -m u:smtpiq:rX /var/lib/caddy/.local/share/caddy/certificates
+#   setfacl -R -d -m u:smtpiq:rX /var/lib/caddy/.local/share/caddy/certificates
+
+{
+	email ops@example.com
+	# Tenants' tracking hosts (links.acme.com CNAME app.example.com) get certificates on first use,
+	# but only if Daak says the host is a verified tracking host.
+	on_demand_tls {
+		ask http://127.0.0.1:8080/internal/tls-ask
+	}
+}
+
+app.example.com, mta1.example.com {
+	encode zstd gzip
+	# Broadcasts can be large (up to 64 MB of JSON).
+	request_body {
+		max_size 70MB
+	}
+	reverse_proxy 127.0.0.1:8080 {
+		header_up X-Forwarded-For {remote_host}
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+	# Prometheus scrapes 127.0.0.1:8080/metrics directly; internal endpoints stay private.
+	@private path /metrics /internal/*
+	respond @private 404
+}
+
+# Every other host that reaches us: tenant tracking hosts (open/click/unsubscribe links).
+# Only the mail links: the dashboard, sign-in and OAuth consent never appear under a tenant's domain.
+https:// {
+	tls {
+		on_demand
+	}
+	@links path /u/* /o/* /c/*
+	handle @links {
+		reverse_proxy 127.0.0.1:8080
+	}
+	handle {
+		respond 404
+	}
+}
+
+# MTA-STS policy for the operator domain (receivers then insist on TLS when they send to us).
+mta-sts.example.com {
+	respond /.well-known/mta-sts.txt "version: STSv1
+mode: enforce
+mx: mta1.example.com
+max_age: 604800
+" 200
+}
