@@ -6,6 +6,7 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/Tushar-exists/daak/actions/workflows/ci.yml"><img src="https://github.com/Tushar-exists/daak/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/status-pre--launch-c8371d?style=flat-square" alt="Status: pre-launch">
   <img src="https://img.shields.io/badge/API%20·%20SMTP%20·%20MCP-17140f?style=flat-square" alt="API, SMTP and MCP">
   <img src="https://img.shields.io/badge/built%20in-Rust-17140f?style=flat-square&logo=rust&logoColor=white" alt="Built in Rust">
@@ -66,6 +67,10 @@ cargo run -- serve                                # http://127.0.0.1:8080
 ```
 
 </details>
+
+## Tests
+
+18 integration suites start a real Postgres database and a fake mail server. One kills the process mid-delivery and checks that every message still arrives. The [overview](docs/OVERVIEW.md#tests) shows how to run them.
 
 ---
 
