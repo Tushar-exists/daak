@@ -1,22 +1,15 @@
 import { useState } from "react"
 import { Link } from "react-router"
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts"
-import { CircleCheck, Circle, ArrowRight, Clock, PauseCircle } from "lucide-react"
-import { KpiTile, PageHeader, Panel, TileGrid } from "@/components/common"
+import { ArrowRight, Circle, CircleCheck, Clock, PauseCircle } from "lucide-react"
+import { PageHeader, Panel, TestBadge, toneDot } from "@/components/common"
+import { DeliveryChart, METRICS, type MetricId } from "@/components/delivery-chart"
 import { Button } from "@/components/ui/button"
-import { ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart"
-import { Progress } from "@/components/ui/progress"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { useApi, type ApiKey, type Domain, type Message, type Page, type Stats, type Tenant } from "@/lib/api"
-import { num, pct } from "@/lib/format"
+import { useApi, type ApiKey, type Domain, type Message, type Page, type Stats, type Tenant, type Webhook } from "@/lib/api"
+import { ago, dateTime, label, num, pct } from "@/lib/format"
 import { useMe } from "@/lib/me"
-
-const chartConfig = {
-  sent: { label: "Sent", color: "var(--chart-2)" },
-  deferred: { label: "Deferred", color: "var(--chart-4)" },
-  bounced: { label: "Bounced", color: "var(--chart-5)" },
-} satisfies ChartConfig
+import { cn } from "@/lib/utils"
 
 export function StatusBanner({ tenant }: { tenant: Tenant }) {
   if (tenant.status === "active") return null
@@ -29,9 +22,9 @@ export function StatusBanner({ tenant }: { tenant: Tenant }) {
   return (
     <div
       role="status"
-      className={`mb-6 flex gap-3 rounded-lg border p-4 text-sm rise ${pending ? "border-amber-500/30 bg-amber-500/5" : "border-red-500/30 bg-red-500/5"}`}
+      className={`mb-6 flex gap-3 rounded-xl border p-4 text-sm rise ${pending ? "border-warn/30 bg-warn/5" : "border-bad/30 bg-bad/5"}`}
     >
-      <Icon className={`mt-0.5 size-4 shrink-0 ${pending ? "text-amber-600 dark:text-amber-500" : "text-red-600 dark:text-red-500"}`} />
+      <Icon className={`mt-0.5 size-4 shrink-0 ${pending ? "text-warn" : "text-bad"}`} />
       <div>
         <p className="font-medium">{title}</p>
         <p className="mt-0.5 text-muted-foreground">{body}</p>
@@ -59,7 +52,7 @@ function GetStarted() {
         {steps.map((s) => (
           <li key={s.label}>
             <Link to={s.to} className="group flex items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/50">
-              {s.done ? <CircleCheck className="size-4 text-emerald-600 dark:text-emerald-500" /> : <Circle className="size-4 text-muted-foreground" />}
+              {s.done ? <CircleCheck className="size-4 text-good" /> : <Circle className="size-4 text-muted-foreground" />}
               <div className="min-w-0 flex-1">
                 <p className={`text-sm ${s.done ? "text-muted-foreground line-through" : "font-medium"}`}>{s.label}</p>
                 <p className="truncate text-xs text-muted-foreground">{s.hint}</p>
@@ -73,95 +66,141 @@ function GetStarted() {
   )
 }
 
+type Issue = { tone: "bad" | "warn"; text: string; hint: string; to: string; action: string }
+
+/** Only what someone should act on, worst first. Renders nothing when all is well. */
+function Attention({ stats, tenant }: { stats: Stats; tenant: Tenant }) {
+  const domains = useApi<Page<Domain>>(["domains"], "/v1/domains").data?.data ?? []
+  const hooks = useApi<Page<Webhook>>(["webhooks"], "/v1/webhooks").data?.data ?? []
+  const today = stats.days.slice(-1)
+  const issues: Issue[] = []
+  for (const id of ["bounce", "complaint"] as const) {
+    const m = METRICS[id]
+    const v = m.of(today)
+    // Daak only judges accounts past a minimum volume, so a couple of early bounces isn't news.
+    if (v !== null && Number(today[0]?.sent ?? 0) >= 100 && v > m.limit! * 0.5)
+      issues.push({
+        tone: v > m.limit! ? "bad" : "warn",
+        text: `${id === "bounce" ? "Bounces are" : "Spam complaints are"} at ${m.format(v)} today`,
+        hint: `Daak pauses sending above ${pct(m.limit, id === "bounce" ? 0 : 1)}.`,
+        to: "/messages?state=bounced", action: "See bounces",
+      })
+  }
+  for (const h of hooks.filter((x) => x.failing_since || x.disabled_at))
+    issues.push({ tone: h.disabled_at ? "bad" : "warn", text: `${new URL(h.url).host} isn't accepting events`, hint: h.disabled_at ? "The endpoint is disabled." : `It started failing ${ago(h.failing_since)}. Daak keeps retrying.`, to: "/webhooks", action: "Check endpoint" })
+  for (const d of domains.filter((x) => !x.verified)) {
+    const missing = 4 - ["dkim", "return_path_mx", "return_path_spf", "dmarc"].filter((k) => d.checks?.[k]).length
+    issues.push({ tone: "warn", text: `${d.name} can't send yet`, hint: `${missing} of 4 DNS records ${missing === 1 ? "is" : "are"} missing.`, to: `/domains/${d.id}`, action: "Finish setup" })
+  }
+  if (tenant.daily_quota && tenant.used_today / tenant.daily_quota >= 0.9)
+    issues.push({ tone: "warn", text: `${pct(tenant.used_today / tenant.daily_quota, 0)} of today's limit is used`, hint: "Sends over the limit are refused until midnight UTC.", to: "/settings", action: "See plans" })
+  if (!issues.length) return null
+  return (
+    <ul className="surface mb-4 divide-y rise">
+      {issues.map((x) => (
+        <li key={x.text} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 pr-2 pl-4 text-sm">
+          <span className={cn("size-1.5 shrink-0 rounded-full", x.tone === "bad" ? "bg-bad" : "bg-warn")} aria-hidden />
+          <p className="min-w-0 flex-1 basis-60">
+            <span className="font-medium">{x.text}.</span> <span className="text-muted-foreground">{x.hint}</span>
+          </p>
+          <Button variant="ghost" size="sm" asChild><Link to={x.to}>{x.action} <ArrowRight /></Link></Button>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+const useLatest = () => useApi<Page<Message>>(["messages", "latest"], "/v1/messages?limit=7", { refetchInterval: 10_000 })
+
+function Latest() {
+  const list = useLatest()
+  const rows = list.data?.data
+  return (
+    <Panel title="Latest messages" className="min-w-0" actions={<Button variant="ghost" size="sm" className="-mr-2" asChild><Link to="/messages">All messages</Link></Button>}>
+      {!rows ? (
+        <div className="grid gap-4 p-4">{Array.from({ length: 5 }, (_, i) => <Skeleton key={i} className="h-5" />)}</div>
+      ) : rows.length === 0 ? (
+        <p className="px-4 py-8 text-sm text-muted-foreground">Messages appear here the moment the API or SMTP accepts them.</p>
+      ) : (
+        <ul className="divide-y">
+          {rows.map((m) => (
+            <li key={m.id}>
+              <Link to={`/messages?id=${m.id}`} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 px-4 py-2.5 text-sm outline-none hover:bg-muted/60 focus-visible:bg-muted md:grid-cols-[auto_minmax(0,2fr)_minmax(0,3fr)_5.5rem]">
+                <span className={cn("size-1.5 rounded-full", toneDot(m.state))} role="img" aria-label={label(m.state)} />
+                <span className="flex min-w-0 items-center gap-2"><span className="truncate font-medium">{m.to}</span>{m.test && <TestBadge />}</span>
+                {/* A failure shows the server's words; a success shows what was sent. */}
+                <span className={cn("hidden truncate md:block", m.state === "sent" || !m.last_reply ? "text-muted-foreground" : "font-mono text-xs")}>
+                  {m.state === "sent" || !m.last_reply ? m.subject ?? "(no subject)" : m.last_reply}
+                </span>
+                <time className="text-right text-xs text-muted-foreground tabular-nums" dateTime={m.created_at} title={dateTime(m.created_at)}>{ago(m.created_at)}</time>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Panel>
+  )
+}
+
+function Quota({ tenant }: { tenant: Tenant }) {
+  const used = tenant.daily_quota > 0 ? Math.min(1, tenant.used_today / tenant.daily_quota) : 0
+  const left = Math.max(0, tenant.daily_quota - tenant.used_today)
+  return (
+    <Panel title="Today's limit">
+      <div className="p-4">
+        <p className="text-[22px] leading-7 font-semibold tracking-[-0.02em] tabular-nums">{num(left)} <span className="text-sm font-normal tracking-normal text-muted-foreground">left</span></p>
+        <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-muted" role="img" aria-label={`${pct(used, 0)} used`}>
+          <div className={cn("h-full rounded-full", used >= 0.9 ? "bg-warn" : "bg-foreground")} style={{ width: `${used * 100}%` }} />
+        </div>
+        <p className="mt-2 text-xs text-muted-foreground tabular-nums">{num(tenant.used_today)} of {num(tenant.daily_quota)} used. Resets at midnight UTC.</p>
+      </div>
+      <dl className="grid gap-2 border-t p-4 text-sm">
+        <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Sending from</dt><dd>{label(tenant.pool)} IPs</dd></div>
+        <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Priority for receipts and codes</dt><dd>{tenant.transactional_allowed ? "On" : "Off"}</dd></div>
+        <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Broadcasts</dt><dd>{tenant.review_broadcasts ? "Reviewed first" : "Send straight away"}</dd></div>
+      </dl>
+    </Panel>
+  )
+}
+
 export function OverviewPage() {
-  const me = useMe().data!
-  const tenant = me.tenant!
-  const [days, setDays] = useState("30")
-  const stats = useApi<Stats>(["stats", days], `/v1/stats?days=${days}`)
-  const s = stats.data
-  const t = s?.totals ?? {}
-  const tracking = tenant.track_opens || tenant.track_clicks || (t.opened ?? 0) > 0 || (t.clicked ?? 0) > 0
-  const quotaPct = tenant.daily_quota > 0 ? Math.min(100, (tenant.used_today / tenant.daily_quota) * 100) : 0
-  const tick = (d: string) => new Date(d + "T00:00:00Z").toLocaleDateString(undefined, { month: "short", day: "numeric", timeZone: "UTC" })
+  const tenant = useMe().data!.tenant!
+  const [days, setDays] = useState(30)
+  // Ask for two periods so each figure can be compared; the API keeps at most 90 days, so 90 has nothing to compare with.
+  const span = days * 2 <= 90 ? days * 2 : days
+  const s = useApi<Stats>(["stats", span], `/v1/stats?days=${span}`).data
+  const now = s?.days.slice(-days)
+  // A brand-new account gets the checklist, not an empty chart.
+  const unused = useLatest().data?.data.length === 0 && !s?.totals.accepted
+  const before = s && span > days ? s.days.slice(0, span - days) : null
+  const tracking = tenant.track_opens || tenant.track_clicks || (s?.totals.opened ?? 0) > 0 || (s?.totals.clicked ?? 0) > 0
+  const metrics: MetricId[] = ["sent", "delivery", "bounce", "complaint", ...(tracking ? (["open", "click"] as const) : [])]
 
   return (
     <>
-      <PageHeader
-        title="Overview"
-        description={tenant.name}
-        actions={
-          <Tabs value={days} onValueChange={setDays}>
-            <TabsList>
-              <TabsTrigger value="7">7 days</TabsTrigger>
-              <TabsTrigger value="30">30 days</TabsTrigger>
-              <TabsTrigger value="90">90 days</TabsTrigger>
-            </TabsList>
-          </Tabs>
-        }
-      />
+      <PageHeader title={tenant.name} description={now && !unused && !now.some((d) => d.sent) ? "Nothing sent in this period." : undefined} />
       <StatusBanner tenant={tenant} />
       <GetStarted />
-      <TileGrid>
-        {s ? (
-          <>
-            <KpiTile i={0} label="Accepted" value={num(t.accepted ?? 0)} sub="API, SMTP and broadcasts" />
-            <KpiTile i={1} label="Sent" value={num(t.sent ?? 0)} sub={`${num(t.dropped ?? 0)} dropped by suppressions`} />
-            <KpiTile i={2} label="Delivery rate" value={pct(s.rates.delivery)} sub={`${num(t.deferred ?? 0)} deferrals`} />
-            <KpiTile i={3} label="Bounce rate" value={pct(s.rates.bounce)} sub={`${num(t.bounced ?? 0)} bounced`} />
-            <KpiTile i={4} label="Complaint rate" value={pct(s.rates.complaint, 2)} sub={`${num(t.complained ?? 0)} complaints`} />
-            {tracking && <KpiTile i={5} label="Open rate" value={pct(s.rates.open)} sub={`${num(t.opened ?? 0)} opens`} />}
-            {tracking && <KpiTile i={6} label="Click rate" value={pct(s.rates.click)} sub={`${num(t.clicked ?? 0)} clicks`} />}
-          </>
-        ) : (
-          Array.from({ length: 5 }, (_, i) => <Skeleton key={i} className="h-[94px] rounded-lg" />)
-        )}
-      </TileGrid>
-
-      <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_18rem]">
-        <Panel title="Daily delivery" className="min-w-0 rise" >
-          <div className="p-4">
-            {s ? (
-              <ChartContainer config={chartConfig} className="aspect-auto h-64 w-full">
-                <BarChart data={s.days} margin={{ left: -16, right: 4, top: 8 }}>
-                  <CartesianGrid vertical={false} />
-                  <XAxis dataKey="day" tickLine={false} axisLine={false} tickMargin={8} minTickGap={24} tickFormatter={tick} />
-                  <YAxis tickLine={false} axisLine={false} allowDecimals={false} width={48} />
-                  <ChartTooltip cursor={false} content={<ChartTooltipContent labelFormatter={(v) => tick(String(v))} />} />
-                  <ChartLegend content={<ChartLegendContent />} />
-                  <Bar dataKey="sent" stackId="a" fill="var(--color-sent)" />
-                  <Bar dataKey="deferred" stackId="a" fill="var(--color-deferred)" />
-                  <Bar dataKey="bounced" stackId="a" fill="var(--color-bounced)" radius={[3, 3, 0, 0]} />
-                </BarChart>
-              </ChartContainer>
-            ) : (
-              <Skeleton className="h-64 w-full" />
-            )}
-          </div>
-        </Panel>
-        <Panel title="Today" className="rise">
-          <div className="grid gap-5 p-4">
-            <div>
-              <div className="flex items-baseline justify-between text-sm">
-                <span className="text-muted-foreground">Daily quota</span>
-                <span className="tabular-nums">
-                  <span className="font-medium">{num(tenant.used_today)}</span>
-                  <span className="text-muted-foreground"> / {num(tenant.daily_quota)}</span>
-                </span>
-              </div>
-              <Progress value={quotaPct} className="mt-2 h-1.5" aria-label="Daily quota used" />
-              <p className="mt-1.5 text-xs text-muted-foreground">Resets at midnight UTC.</p>
-            </div>
-            <dl className="grid gap-2 text-sm">
-              <div className="flex justify-between"><dt className="text-muted-foreground">Account</dt><dd className="capitalize">{tenant.status}</dd></div>
-              <div className="flex justify-between"><dt className="text-muted-foreground">IP pool</dt><dd className="capitalize">{tenant.pool}</dd></div>
-              <div className="flex justify-between"><dt className="text-muted-foreground">Transactional lane</dt><dd>{tenant.transactional_allowed ? "On" : "Off"}</dd></div>
-              <div className="flex justify-between"><dt className="text-muted-foreground">Broadcast review</dt><dd>{tenant.review_broadcasts ? "Required" : "Not required"}</dd></div>
-            </dl>
-            <Button variant="outline" size="sm" asChild>
-              <Link to="/messages">View messages</Link>
-            </Button>
-          </div>
-        </Panel>
+      {s && <Attention stats={s} tenant={tenant} />}
+      {unused ? null : now ? (
+        <DeliveryChart
+          days={now}
+          before={before && before.some((d) => d.sent) ? before : null}
+          metrics={metrics}
+          period={
+            <Tabs value={String(days)} onValueChange={(v) => setDays(Number(v))}>
+              <TabsList>
+                {[7, 30, 90].map((d) => <TabsTrigger key={d} value={String(d)} className="px-2.5 text-[13px]">{d} days</TabsTrigger>)}
+              </TabsList>
+            </Tabs>
+          }
+        />
+      ) : (
+        <Skeleton className="h-[25.5rem] rounded-xl" />
+      )}
+      <div className="not-first:mt-4 grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_19rem]">
+        <Latest />
+        <Quota tenant={tenant} />
       </div>
     </>
   )

@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react"
+import { useEffect, useRef, useState, type ReactNode } from "react"
 import { Check, Copy, TriangleAlert, type LucideIcon } from "lucide-react"
 import { toast } from "sonner"
 import {
@@ -22,10 +22,10 @@ import { cn } from "@/lib/utils"
 
 export function PageHeader({ title, description, actions }: { title: string; description?: ReactNode; actions?: ReactNode }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+    <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
       <div className="min-w-0">
-        <h1 className="text-xl font-semibold tracking-tight">{title}</h1>
-        {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
+        <h1 className="text-[22px] leading-7 font-semibold tracking-[-0.02em]">{title}</h1>
+        {description && <p className="mt-1 max-w-[65ch] text-sm text-pretty text-muted-foreground">{description}</p>}
       </div>
       {actions && <div className="flex items-center gap-2">{actions}</div>}
     </div>
@@ -44,11 +44,11 @@ const TONES: Record<string, Tone> = {
 }
 
 const DOT: Record<Tone, string> = {
-  positive: "bg-emerald-500",
-  warning: "bg-amber-500",
-  negative: "bg-red-500",
-  neutral: "bg-neutral-400 dark:bg-neutral-500",
-  info: "bg-[#4a74c0]",
+  positive: "bg-good",
+  warning: "bg-warn",
+  negative: "bg-bad",
+  neutral: "bg-muted-foreground/60",
+  info: "border-[1.5px] border-muted-foreground bg-transparent",
 }
 
 /** Status as a coloured dot plus sentence-case text. Colour carries meaning only. */
@@ -91,12 +91,10 @@ export function EmptyState({
   action?: ReactNode
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-lg border border-dashed px-6 py-14 text-center rise">
-      <div className="mb-3 flex size-9 items-center justify-center rounded-md border bg-muted/50">
-        <Icon className="size-4 text-muted-foreground" />
-      </div>
-      <p className="text-sm font-medium">{title}</p>
-      {description && <p className="mt-1 max-w-sm text-sm text-muted-foreground">{description}</p>}
+    <div className="surface flex flex-col items-start px-6 py-10 rise sm:px-10 sm:py-14">
+      <Icon className="mb-4 size-5 text-muted-foreground" aria-hidden />
+      <p className="text-base font-semibold tracking-tight">{title}</p>
+      {description && <p className="mt-1 max-w-[52ch] text-sm text-pretty text-muted-foreground">{description}</p>}
       {action && <div className="mt-4">{action}</div>}
     </div>
   )
@@ -104,6 +102,8 @@ export function EmptyState({
 
 export function CopyButton({ value, label = "Copy", className }: { value: string; label?: string; className?: string }) {
   const [done, setDone] = useState(false)
+  const timer = useRef<number | undefined>(undefined)
+  useEffect(() => () => window.clearTimeout(timer.current), [])
   return (
     <Button
       type="button"
@@ -116,13 +116,18 @@ export function CopyButton({ value, label = "Copy", className }: { value: string
         try {
           await navigator.clipboard.writeText(value)
           setDone(true)
-          setTimeout(() => setDone(false), 1500)
+          window.clearTimeout(timer.current)
+          timer.current = window.setTimeout(() => setDone(false), 1500)
         } catch {
           toast.error("Couldn't copy; select the text and copy it manually")
         }
       }}
     >
-      {done ? <Check className="size-4" /> : <Copy className="size-4" />}
+      <span className="grid place-items-center *:col-start-1 *:row-start-1 *:transition-[opacity,scale] *:duration-150">
+        <Copy className={cn("size-4", done && "scale-75 opacity-0")} />
+        <Check className={cn("size-4 text-good", !done && "scale-75 opacity-0")} />
+      </span>
+      <span className="sr-only" role="status">{done ? "Copied" : ""}</span>
     </Button>
   )
 }
@@ -196,8 +201,8 @@ export function SecretDialog({
           {description && <DialogDescription>{description}</DialogDescription>}
         </DialogHeader>
         {secret && <CopyField value={secret} />}
-        <div className="flex gap-2 rounded-md border border-amber-500/30 bg-amber-500/5 p-3 text-sm">
-          <TriangleAlert className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-500" />
+        <div className="flex gap-2 rounded-md border border-warn/30 bg-warn/5 p-3 text-sm">
+          <TriangleAlert className="mt-0.5 size-4 shrink-0 text-warn" />
           <p>Copy it now and store it somewhere safe. It won't be shown again.</p>
         </div>
         <DialogFooter>
@@ -210,18 +215,18 @@ export function SecretDialog({
 
 export function KpiTile({ label, value, sub, i = 0 }: { label: string; value: ReactNode; sub?: ReactNode; i?: number }) {
   return (
-    <div className="rounded-lg border bg-card p-4 rise" style={{ "--i": i } as React.CSSProperties}>
-      <p className="text-xs font-medium text-muted-foreground">{label}</p>
-      <p className="mt-1.5 text-2xl font-semibold tracking-tight tabular-nums">{value}</p>
+    <div className="px-4 py-3.5 rise" style={{ "--i": i } as React.CSSProperties}>
+      <p className="text-[13px] text-muted-foreground">{label}</p>
+      <p className="mt-1 text-[22px] leading-7 font-semibold tracking-[-0.02em] tabular-nums">{value}</p>
       {sub && <p className="mt-1 truncate text-xs text-muted-foreground">{sub}</p>}
     </div>
   )
 }
 
-/** Even tile grid that adapts to the container's width. */
+/** Figures that belong together, in one strip that wraps to the container's width. */
 export function TileGrid({ children, min = 11 }: { children: ReactNode; min?: number }) {
   return (
-    <div className="grid gap-3" style={{ gridTemplateColumns: `repeat(auto-fit, minmax(${min}rem, 1fr))` }}>
+    <div className="surface strip" style={{ gridTemplateColumns: `repeat(auto-fit, minmax(${min}rem, 1fr))` }}>
       {children}
     </div>
   )
@@ -264,9 +269,9 @@ export function RowsSkeleton({ rows = 5, cols }: { rows?: number; cols: number }
 
 export function Panel({ title, actions, children, className }: { title?: ReactNode; actions?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={cn("rounded-lg border bg-card", className)}>
+    <section className={cn("surface", className)}>
       {(title || actions) && (
-        <div className="flex min-h-12 items-center justify-between gap-2 border-b px-4 py-2">
+        <div className="flex min-h-11 items-center justify-between gap-2 border-b px-4 py-1.5">
           <h2 className="text-sm font-medium">{title}</h2>
           {actions}
         </div>

@@ -119,7 +119,7 @@ const page = `<!doctype html>
     </nav>
     <div class="bar-cta">
       <a class="btn btn-ghost btn-sm" data-app-path="/login" href="/login">Sign in</a>
-      <a class="btn btn-red btn-sm" data-app-path="/signup" href="/signup">Start free</a>
+      <a class="btn btn-primary btn-sm" data-app-path="/signup" href="/signup">Start free</a>
     </div>
   </div>
 </header>

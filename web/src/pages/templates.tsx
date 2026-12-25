@@ -30,7 +30,7 @@ export function TemplatesPage() {
       {rows && rows.length === 0 ? (
         <EmptyState icon={FileText} title="No templates yet" description="Store a message once and fill in names, links and amounts per recipient." action={newBtn} />
       ) : (
-        <div className="rounded-lg border">
+        <div className="surface">
           <Table className="table-fixed">
             <TableHeader>
               <TableRow>

@@ -133,7 +133,7 @@ console.log(await resp.json())`,
       />
       <div className="grid gap-6">
         <Panel title="Send a message">
-          <div className="grid gap-3 p-4">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-3 p-4">
             <p className="text-sm text-muted-foreground">
               <code className="font-mono text-xs">POST /v1/messages</code> accepts up to 50 recipients across to, cc and bcc. Add <code className="font-mono text-xs">template_id</code> and <code className="font-mono text-xs">vars</code> to send a stored template.
             </p>
@@ -160,7 +160,7 @@ console.log(await resp.json())`,
           </div>
         </Panel>
         <Panel title="Send a broadcast" className="scroll-mt-16">
-          <div id="broadcast" className="grid gap-3 p-4">
+          <div id="broadcast" className="grid grid-cols-[minmax(0,1fr)] gap-3 p-4">
             <p className="text-sm text-muted-foreground">
               One message to up to 100,000 recipients, each with their own variables. Re-sending with the same Idempotency-Key returns the original broadcast instead of sending twice.
             </p>
@@ -168,7 +168,7 @@ console.log(await resp.json())`,
           </div>
         </Panel>
         <Panel title="Connect an AI assistant">
-          <div className="grid gap-3 p-4">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-3 p-4">
             <p className="text-sm text-muted-foreground">
               The MCP server at <code className="font-mono text-xs">{base}/mcp</code> lets an assistant send email, follow delivery and manage domains, templates and suppressions. Desktop and editor apps take an API key. For Claude.ai and ChatGPT, add the URL as a custom connector: you sign in here, approve, and the app gets its own key on the API keys page.
             </p>

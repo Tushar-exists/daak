@@ -139,7 +139,7 @@ export function SuppressionsPage() {
       {rows && rows.length === 0 && !before ? (
         <EmptyState icon={ShieldBan} title="No suppressed addresses" description="Unsubscribes and complaints are added automatically. You can add addresses yourself too." action={addBtn} />
       ) : (
-        <div className="rounded-lg border">
+        <div className="surface">
           <Table className="table-fixed">
             <TableHeader>
               <TableRow>

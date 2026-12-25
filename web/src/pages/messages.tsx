@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react"
 import { Link, useSearchParams } from "react-router"
-import { ChevronLeft, ChevronRight, Mail, Search, X } from "lucide-react"
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Mail, Search, X } from "lucide-react"
 import { toneDot, CopyButton, DefinitionList, EmptyState, ErrorNote, PageHeader, RowsSkeleton, StatusBadge, TestBadge } from "@/components/common"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -9,7 +9,9 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import { Skeleton } from "@/components/ui/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { MESSAGE_STATES, useApi, type Message, type MessageEvent, type Page } from "@/lib/api"
-import { ago, dateTime, label } from "@/lib/format"
+import { ago, dateTime, gap, label } from "@/lib/format"
+import { explain } from "@/lib/smtp"
+import { cn } from "@/lib/utils"
 
 const PAGE = 50
 
@@ -46,7 +48,7 @@ export function MessagesPage() {
 
   return (
     <>
-      <PageHeader title="Messages" description="Every message accepted for this account, newest first." />
+      <PageHeader title="Messages" />
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <form onSubmit={onSearch} className="relative w-full sm:w-72">
           <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -95,7 +97,7 @@ export function MessagesPage() {
           />
         )
       ) : (
-        <div className="rounded-lg border">
+        <div className="surface">
           <Table className="table-fixed">
             <TableHeader>
               <TableRow>
@@ -125,7 +127,10 @@ export function MessagesPage() {
                         {m.test && <TestBadge />}
                       </div>
                     </TableCell>
-                    <TableCell className="hidden truncate text-muted-foreground md:table-cell" title={m.subject ?? ""}>{m.subject ?? "–"}</TableCell>
+                    <TableCell className="hidden md:table-cell">
+                      <p className="truncate text-muted-foreground" title={m.subject ?? ""}>{m.subject ?? "(no subject)"}</p>
+                      {m.last_reply && m.state !== "sent" && <p className="mt-0.5 truncate font-mono text-xs" title={m.last_reply}>{m.last_reply}</p>}
+                    </TableCell>
                     <TableCell><StatusBadge value={m.state} /></TableCell>
                     <TableCell className="hidden text-muted-foreground lg:table-cell">{label(m.lane)}</TableCell>
                     <TableCell className="hidden text-right text-muted-foreground tabular-nums sm:table-cell" title={dateTime(m.created_at)}>{ago(m.created_at)}</TableCell>
@@ -147,76 +152,115 @@ export function MessagesPage() {
           </div>)}
         </div>
       )}
-      <MessageSheet id={open} onClose={() => update("id", null)} />
+      <MessageSheet id={open} onClose={() => update("id", null)} ids={rows?.map((r) => r.id) ?? []} onOpen={(id) => update("id", id)} />
     </>
   )
 }
 
 type MessageDetail = Message & { events: MessageEvent[] }
 
-function MessageSheet({ id, onClose }: { id: string | null; onClose: () => void }) {
+/** The whole trip of one message: each step, how long after the last, and what a refusal means. */
+function Trace({ events }: { events: MessageEvent[] }) {
+  return (
+    <ol className="grid">
+      {events.map((e, i) => {
+        const prev = events[i - 1]
+        const why = explain(e.enhanced_code, e.smtp_code)
+        const last = i === events.length - 1
+        return (
+          <li key={e.id} className="grid grid-cols-[4.5rem_auto_minmax(0,1fr)] gap-x-3">
+            <time className="pt-px text-right text-xs leading-5 text-muted-foreground tabular-nums" dateTime={e.at} title={dateTime(e.at)}>
+              {prev ? `+${gap(new Date(e.at).getTime() - new Date(prev.at).getTime())}` : new Date(e.at).toLocaleTimeString(undefined, { timeStyle: "short" })}
+            </time>
+            <span className="flex flex-col items-center pt-1.5" aria-hidden>
+              <span className={cn("size-2 shrink-0 rounded-full", toneDot(e.type))} />
+              {!last && <span className="mt-1.5 w-px flex-1 bg-border" />}
+            </span>
+            <div className={cn("min-w-0", !last && "pb-5")}>
+              <p className="text-sm leading-5 font-medium">
+                {label(e.type)}
+                {e.bounce_kind && <span className="font-normal text-muted-foreground"> ({e.bounce_kind} bounce)</span>}
+              </p>
+              {why && <p className="mt-0.5 text-sm text-pretty text-muted-foreground">{why}</p>}
+              {e.detail && <p className="mt-1.5 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">{e.detail}</p>}
+            </div>
+          </li>
+        )
+      })}
+    </ol>
+  )
+}
+
+function MessageSheet({ id, onClose, ids, onOpen }: { id: string | null; onClose: () => void; ids: string[]; onOpen: (id: string) => void }) {
   const msg = useApi<MessageDetail>(["message", id], id ? `/v1/messages/${id}` : null)
   const m = msg.data
+  const at = id ? ids.indexOf(id) : -1
+  const step = (by: number) => {
+    const next = at < 0 ? undefined : ids[at + by]
+    if (next) onOpen(next)
+  }
+  // The reply already sits in the trace when the last event carries it.
+  const loose = m?.last_reply && !m.events.some((e) => e.detail === m.last_reply)
   return (
     <Sheet open={!!id} onOpenChange={(o) => !o && onClose()}>
-      <SheetContent className="w-full gap-0 overflow-y-auto sm:max-w-lg">
-        <SheetHeader className="border-b">
-          <SheetTitle className="truncate pr-6">{m?.subject ?? (m ? "(no subject)" : "Message")}</SheetTitle>
-          <SheetDescription className="truncate">{m ? `To ${m.to}` : "Loading…"}</SheetDescription>
-        </SheetHeader>
-        <ErrorNote error={msg.error} className="p-4" />
-        {!m ? (
-          !msg.error && <div className="grid gap-3 p-4">{Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-4" />)}</div>
-        ) : (
-          <div className="grid gap-6 p-4">
-            <DefinitionList
-              items={[
-                ["State", <span className="flex items-center gap-2"><StatusBadge value={m.state} />{m.test && <TestBadge />}</span>],
-                ["From", m.from],
-                ["Lane", label(m.lane)],
-                ["Source", label(m.source)],
-                ["Attempts", m.attempts],
-                ["Created", dateTime(m.created_at)],
-                ["Updated", dateTime(m.updated_at)],
-                ...(m.broadcast_id
-                  ? [["Broadcast", <Link className="underline-offset-4 hover:underline" to={`/broadcasts/${m.broadcast_id}`}>{m.broadcast_id.slice(0, 8)}</Link>] as [string, React.ReactNode]]
-                  : []),
-                ["Message ID", <span className="flex items-center gap-1"><code className="truncate font-mono text-xs">{m.id}</code><CopyButton value={m.id} label="Copy message ID" /></span>],
-              ]}
-            />
-            {m.last_reply && (
-              <div>
-                <p className="mb-1.5 text-xs font-medium text-muted-foreground">Last server reply</p>
-                <pre className="rounded-md border bg-muted/40 p-3 font-mono text-xs whitespace-pre-wrap break-all">{m.last_reply}</pre>
-              </div>
-            )}
-            {m.metadata != null && typeof m.metadata === "object" && Object.keys(m.metadata).length > 0 && (
-              <div>
-                <p className="mb-1.5 text-xs font-medium text-muted-foreground">Metadata</p>
-                <pre className="rounded-md border bg-muted/40 p-3 font-mono text-xs whitespace-pre-wrap break-all">{JSON.stringify(m.metadata, null, 2)}</pre>
-              </div>
-            )}
-            <div>
-              <p className="mb-3 text-xs font-medium text-muted-foreground">Events</p>
-              <ol className="relative grid gap-4 border-l pl-5">
-                {m.events.map((e, i) => (
-                  <li key={e.id} className="relative rise" style={{ "--i": i } as React.CSSProperties}>
-                    <span className={`absolute top-1.5 -left-[24.5px] size-2 rounded-full ring-4 ring-background ${toneDot(e.type)}`} aria-hidden />
-                    <div className="flex items-baseline justify-between gap-3">
-                      <span className="text-sm font-medium">{label(e.type)}</span>
-                      <time className="shrink-0 text-xs text-muted-foreground tabular-nums">{dateTime(e.at)}</time>
-                    </div>
-                    {(e.smtp_code || e.enhanced_code || e.bounce_kind) && (
-                      <p className="mt-1 font-mono text-xs text-muted-foreground">
-                        {[e.smtp_code, e.enhanced_code, e.bounce_kind && `${e.bounce_kind} bounce`].filter(Boolean).join(" · ")}
-                      </p>
-                    )}
-                    {e.detail && <p className="mt-1 text-xs break-words text-muted-foreground">{e.detail}</p>}
-                  </li>
-                ))}
-              </ol>
+      <SheetContent
+        className="w-full gap-0 overflow-y-auto sm:max-w-lg"
+        onKeyDown={(e) => {
+          if (e.target instanceof HTMLInputElement) return
+          if (e.key === "ArrowDown" || e.key === "j") { e.preventDefault(); step(1) }
+          if (e.key === "ArrowUp" || e.key === "k") { if (e.ctrlKey || e.metaKey) return; e.preventDefault(); step(-1) }
+        }}
+      >
+        <SheetHeader className="border-b p-5">
+          {at >= 0 && (
+            <div className="mb-2 -ml-2 flex items-center gap-1">
+              <Button variant="ghost" size="icon-sm" aria-label="Newer message" title="Newer (up arrow)" disabled={at === 0} onClick={() => step(-1)}><ChevronUp /></Button>
+              <Button variant="ghost" size="icon-sm" aria-label="Older message" title="Older (down arrow)" disabled={at === ids.length - 1} onClick={() => step(1)}><ChevronDown /></Button>
             </div>
-          </div>
+          )}
+          <SheetTitle className="pr-6 text-lg leading-6 tracking-tight">{m ? m.subject ?? "(no subject)" : "Message"}</SheetTitle>
+          <SheetDescription className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+            {m ? (
+              <>
+                <span className="text-foreground"><StatusBadge value={m.state} /></span>
+                {m.test && <TestBadge />}
+                <span className="truncate">to {m.to}</span>
+              </>
+            ) : "Loading"}
+          </SheetDescription>
+        </SheetHeader>
+        <ErrorNote error={msg.error} className="p-5" />
+        {!m ? (
+          !msg.error && <div className="grid gap-4 p-5">{Array.from({ length: 5 }, (_, i) => <Skeleton key={i} className="h-5" />)}</div>
+        ) : (
+          <>
+            <div className="py-5 pr-5 pl-2">
+              <h3 className="sr-only">Delivery trace</h3>
+              <Trace events={m.events} />
+              {loose && <p className="mt-4 ml-3 font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">Last server reply: {m.last_reply}</p>}
+            </div>
+            <div className="border-t p-5">
+              <DefinitionList
+                items={[
+                  ["From", m.from],
+                  ["Accepted", dateTime(m.created_at)],
+                  ["Lane", label(m.lane)],
+                  ["Source", m.source === "api" || m.source === "smtp" || m.source === "mcp" ? m.source.toUpperCase() : label(m.source)],
+                  ["Attempts", m.attempts],
+                  ...(m.broadcast_id
+                    ? [["Broadcast", <Link className="underline underline-offset-4" to={`/broadcasts/${m.broadcast_id}`}>{m.broadcast_id.slice(0, 8)}</Link>] as [string, React.ReactNode]]
+                    : []),
+                  ["Message ID", <span className="flex items-center gap-1"><code className="truncate font-mono text-xs">{m.id}</code><CopyButton value={m.id} label="Copy message ID" /></span>],
+                ]}
+              />
+            </div>
+            {m.metadata != null && typeof m.metadata === "object" && Object.keys(m.metadata).length > 0 && (
+              <div className="border-t p-5">
+                <h3 className="mb-2 text-sm font-medium">Metadata</h3>
+                <pre className="font-mono text-xs leading-5 whitespace-pre-wrap wrap-anywhere text-muted-foreground">{JSON.stringify(m.metadata, null, 2)}</pre>
+              </div>
+            )}
+          </>
         )}
       </SheetContent>
     </Sheet>

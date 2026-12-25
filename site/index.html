@@ -7,15 +7,14 @@
   <meta name="description" content="Daak sends transactional email and broadcasts from your own domain with one API call, delivers them straight to each recipient's mail server, and reports every outcome. Works from your AI assistant over MCP.">
   <!-- Where the dashboard and API live. Empty = this host. -->
   <meta name="app-url" content="">
-  <meta property="og:title" content="Daak · Your mail, straight to the inbox">
+  <meta property="og:title" content="Daak · Send email without the middleman">
   <meta property="og:description" content="Transactional email and broadcasts from your own domain, delivered direct. API, SMTP and MCP.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="brand/og.png">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#faf7f2" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0f0d0b" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#12100f" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="fonts/lexend.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <script>document.documentElement.classList.add("js")</script>
@@ -23,47 +22,29 @@
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
-  <symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
-  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
-  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
-  <symbol id="i-replay" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
-  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></symbol>
-  <symbol id="i-zap" viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></symbol>
-  <symbol id="i-boxes" viewBox="0 0 24 24"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></symbol>
-  <symbol id="i-bot" viewBox="0 0 24 24"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></symbol>
-  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
-  <symbol id="i-code" viewBox="0 0 24 24"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></symbol>
-  <symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
-  <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol>
-  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></symbol>
-  <symbol id="i-layout" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></symbol>
-  <symbol id="d-arrow" viewBox="0 0 60 60"><path pathLength="1" d="M6 8C26 10 46 24 52 50"/><path pathLength="1" d="M40 42 52 52 57 37"/></symbol>
-  <symbol id="d-sparkle" viewBox="0 0 28 28"><path pathLength="1" d="M14 3v6M14 19v6M3 14h6M19 14h6"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 8h16"/><path d="M4 16h16"/></symbol>
 </svg>
-
 <a class="skip" href="#main">Skip to content</a>
-
 <header class="header">
   <div class="bar">
     <a class="brand" href="/" aria-label="Daak home">
       <picture><source media="(prefers-color-scheme: dark)" srcset="brand/daak-wordmark-on-dark.svg"><img src="brand/daak-wordmark.svg" alt="Daak" width="90" height="26"></picture>
     </a>
     <nav class="nav" aria-label="Main">
-      <a href="#product">Product</a>
+      <a href="#delivery">Delivery</a>
+      <a href="#sending">Sending</a>
       <a href="#mcp">AI assistants</a>
-      <a href="#delivery">Deliverability</a>
       <a href="#pricing">Pricing</a>
-      <a href="#faq">FAQ</a>
       <a href="docs/">Docs</a>
     </nav>
     <div class="bar-cta">
       <a class="btn btn-ghost btn-sm" data-app-path="/login" href="/login">Sign in</a>
-      <a class="btn btn-red btn-sm" data-app-path="/signup" href="/signup">Start free</a>
+      <a class="btn btn-primary btn-sm" data-app-path="/signup" href="/signup">Start free</a>
       <details class="menu">
         <summary aria-label="Menu"><svg class="i"><use href="#i-menu"/></svg></summary>
         <div class="menu-panel">
-          <a href="#product">Product</a><a href="#mcp">AI assistants</a><a href="#delivery">Deliverability</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="docs/">Docs</a>
+          <a href="#delivery">Delivery</a><a href="#sending">Sending</a><a href="#mcp">AI assistants</a><a href="#pricing">Pricing</a><a href="docs/">Docs</a>
           <a data-app-path="/login" href="/login">Sign in</a>
         </div>
       </details>
@@ -73,35 +54,32 @@
 
 <main id="main">
 
-  <!-- Hero -->
-  <section class="hero">
-    <div class="wrap">
-      <span class="eyebrow"><svg class="i"><use href="#i-zap"/></svg>Email API, built from scratch in Rust</span>
-      <h1>
-        <span class="line"><span>Your mail, <span class="serif">straight</span></span></span>
-        <span class="line"><span>to the <span class="word">inb<span class="mark-o" role="img" aria-label="o"><svg viewBox="4 1.6 24 29.6" aria-hidden="true"><path d="M7 28.5V11a9 9 0 0 1 18 0v17.5z" fill="#c8371d"/><rect x="7" y="11" width="18" height="2.2" fill="#8f2410"/><rect x="11" y="16.4" width="10" height="2.2" rx="1.1" fill="#2a120b"/><rect x="5" y="27.6" width="22" height="3.4" rx="1.2" fill="#8f2410"/></svg></span>x<svg class="doodle loop" viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M158 10C236 8 294 24 292 52C290 82 214 95 140 92C66 89 8 76 10 49C12 22 86 6 168 12C210 15 246 22 270 34"/></svg></span></span></span>
-      </h1>
-      <p class="lead">Daak is an email API for your app, your scripts and your AI assistant. One call sends a receipt or a 100,000-person newsletter, signed as your domain, delivered direct, and every outcome reported back.</p>
-      <div class="hero-actions">
-        <a class="btn btn-red" data-app-path="/signup" href="/signup">Start sending free <svg class="i i-sm i-arrow"><use href="#i-arrow"/></svg></a>
-        <a class="btn" href="#product">See how it works</a>
-      </div>
-      <p class="hero-note">100 emails a day free. No card.</p>
+<section class="hero wrap">
+  <div class="hero-copy">
+    <h1>Send email without the middleman.</h1>
+    <p class="lead">Daak is an email API that is its own mail server. It signs each message as your domain, hands it straight to the recipient's server, and tells you what that server said.</p>
+    <div class="actions">
+      <a class="btn btn-primary" data-app-path="/signup" href="/signup">Start sending free</a>
+      <a class="btn" href="docs/">Read the docs</a>
+    </div>
+    <p class="small">100 emails a day, free. No card.</p>
+  </div>
+  <div class="engraving" role="img" aria-label="An engraving of an Indian pillar post box with a letter in its slot"></div>
+</section>
 
-      <div class="stage">
-        <div style="position:relative">
-          <span class="float f-note-code hand">copy, paste, sent.</span>
-          <div class="panel">
-            <div class="panel-bar">
-              <div class="tabs" role="tablist" aria-label="Code example">
-                <button class="tab" role="tab" id="t-curl" aria-controls="p-curl" aria-selected="true">cURL</button>
-                <button class="tab" role="tab" id="t-node" aria-controls="p-node" aria-selected="false" tabindex="-1">Node</button>
-                <button class="tab" role="tab" id="t-py" aria-controls="p-py" aria-selected="false" tabindex="-1">Python</button>
-                <button class="tab" role="tab" id="t-mcp" aria-controls="p-mcp" aria-selected="false" tabindex="-1">MCP</button>
-              </div>
-              <button class="copy" data-copy type="button"><svg class="i i-sm"><use href="#i-copy"/></svg><span>Copy</span></button>
-            </div>
-<pre class="code" id="p-curl" role="tabpanel" aria-labelledby="t-curl" tabindex="0">curl <span class="app-origin">https://daak.example</span>/v1/messages \
+<div class="wrap">
+  <div class="bench">
+    <div class="panel">
+      <div class="panel-bar">
+        <div class="tabs" role="tablist" aria-label="Code example">
+          <button class="tab" role="tab" id="t-curl" aria-controls="p-curl" aria-selected="true">cURL</button>
+          <button class="tab" role="tab" id="t-node" aria-controls="p-node" aria-selected="false" tabindex="-1">Node</button>
+          <button class="tab" role="tab" id="t-py" aria-controls="p-py" aria-selected="false" tabindex="-1">Python</button>
+          <button class="tab" role="tab" id="t-mcp" aria-controls="p-mcp" aria-selected="false" tabindex="-1">MCP</button>
+        </div>
+        <button class="copy" data-copy type="button"><span aria-live="polite">Copy</span></button>
+      </div>
+      <pre class="code" id="p-curl" role="tabpanel" aria-labelledby="t-curl" tabindex="0">curl <span class="app-origin">https://daak.example</span>/v1/messages \
   -H <span class="s">"Authorization: Bearer $DAAK_API_KEY"</span> \
   -H <span class="s">"Content-Type: application/json"</span> \
   -d <span class="s">'{
@@ -110,7 +88,7 @@
     "subject": "Your order has shipped",
     "html": "&lt;p&gt;Hi Sam, it is on its way.&lt;/p&gt;"
   }'</span></pre>
-<pre class="code" id="p-node" role="tabpanel" aria-labelledby="t-node" tabindex="0" hidden><span class="k">const</span> res = <span class="k">await</span> fetch(<span class="s">"<span class="app-origin">https://daak.example</span>/v1/messages"</span>, {
+      <pre class="code" id="p-node" role="tabpanel" aria-labelledby="t-node" tabindex="0" hidden><span class="k">const</span> res = <span class="k">await</span> fetch(<span class="s">"<span class="app-origin">https://daak.example</span>/v1/messages"</span>, {
   method: <span class="s">"POST"</span>,
   headers: {
     Authorization: <span class="s">`Bearer ${process.env.DAAK_API_KEY}`</span>,
@@ -124,7 +102,7 @@
   }),
 })
 <span class="c">// { "messages": [{ "id": "01a2…", "state": "queued" }] }</span></pre>
-<pre class="code" id="p-py" role="tabpanel" aria-labelledby="t-py" tabindex="0" hidden><span class="k">import</span> os, requests
+      <pre class="code" id="p-py" role="tabpanel" aria-labelledby="t-py" tabindex="0" hidden><span class="k">import</span> os, requests
 
 requests.post(
     <span class="s">"<span class="app-origin">https://daak.example</span>/v1/messages"</span>,
@@ -137,299 +115,161 @@ requests.post(
     },
     timeout=10,
 ).raise_for_status()</pre>
-<pre class="code" id="p-mcp" role="tabpanel" aria-labelledby="t-mcp" tabindex="0" hidden><span class="c"># Connect once</span>
+      <pre class="code" id="p-mcp" role="tabpanel" aria-labelledby="t-mcp" tabindex="0" hidden><span class="c"># Connect once</span>
 claude mcp add --transport http daak <span class="app-origin">https://daak.example</span>/mcp \
   --header <span class="s">"Authorization: Bearer $DAAK_API_KEY"</span>
 
 <span class="c"># Then just ask</span>
 <span class="s">&gt; Tell Sam at sam@example.com, from orders@acme.com,
   that his order has shipped.</span></pre>
-          </div>
-        </div>
-
-        <div style="position:relative">
-          <div class="float polaroid f-dkim"><span class="tick"><svg class="i i-sm"><use href="#i-check"/></svg></span><span>DKIM pass · <b>acme.com</b></span></div>
-          <div class="panel" aria-label="Example delivery log">
-            <div class="panel-bar"><div class="dots" aria-hidden="true"><i></i><i></i><i></i></div><span class="panel-title">message 01a2f7c3 · events</span></div>
-            <ol class="log">
-              <li style="--i:0"><time>+0 ms</time><span class="ev">accepted</span><span class="detail">POST /v1/messages → 202</span></li>
-              <li style="--i:1"><time>+7 ms</time><span class="ev">signed</span><span class="detail">DKIM d=acme.com s=dk1</span></li>
-              <li style="--i:2"><time>+182 ms</time><span class="ev">connected</span><span class="detail">gmail-smtp-in.l.google.com · TLS 1.3</span></li>
-              <li class="ok" style="--i:3"><time>+704 ms</time><span class="ev">sent</span><span class="detail">250 2.0.0 OK</span></li>
-              <li style="--i:4"><time>+896 ms</time><span class="ev">webhook</span><span class="detail">message.sent → your server · 200</span></li>
-            </ol>
-            <div class="log-foot"><span>Example message · times from the API call</span><button class="replay" type="button"><svg class="i i-sm"><use href="#i-replay"/></svg>Replay</button></div>
-          </div>
-          <span class="float f-note-log hand"><svg class="doodle" aria-hidden="true"><use href="#d-arrow"/></svg>under a second, call to inbox</span>
-        </div>
-      </div>
     </div>
-  </section>
-
-  <!-- Asks -->
-  <section class="asks rv">
-    <div class="wrap">
-      <p class="kicker" data-r>What people send with Daak</p>
-      <div class="chips">
-        <span class="chip" style="--r:-3deg;--i:0">order receipts</span>
-        <span class="chip" style="--r:2deg;--i:1">password resets</span>
-        <span class="chip" style="--r:-1.5deg;--i:2">the monthly newsletter</span>
-        <span class="chip" style="--r:3deg;--i:3">invoices with the PDF attached</span>
-        <span class="chip" style="--r:-2deg;--i:4">alerts from a cron job</span>
-        <span class="chip" style="--r:1.5deg;--i:5">welcome notes, sent by Claude</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- Product bento -->
-  <section id="product" class="tinted rv">
-    <div class="wrap">
-      <div class="head">
-        <span class="eyebrow" data-r><svg class="i"><use href="#i-boxes"/></svg>Product</span>
-        <h2 data-r style="--i:1">Everything a sending stack needs, <span class="serif word">nothing<svg class="doodle draw underline" viewBox="0 0 200 16" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 11C52 4 120 3 197 8"/></svg></span> to glue together.</h2>
-        <p class="lead" data-r style="--i:2">One API covers the receipt, the batch and the broadcast. Every message keeps its trail, and retries never send twice.</p>
-      </div>
-      <div class="bento">
-        <article class="card span2" data-r style="--i:0">
-          <div class="mini">
-            <div class="bars">
-              <div style="--i:0"><span>send</span><span class="track"><span class="fill" style="--w:.04"></span></span><b>1–50</b></div>
-              <div style="--i:1"><span>batch</span><span class="track"><span class="fill" style="--w:.22"></span></span><b>500</b></div>
-              <div style="--i:2"><span>broadcast</span><span class="track"><span class="fill" style="--w:1"></span></span><b>100,000</b></div>
-            </div>
-          </div>
-          <span class="tag">Sending</span>
-          <h3>One API for every kind of send</h3>
-          <p>Single messages with cc and bcc, batches of 500 different emails, broadcasts to 100,000 recipients with <code>{{vars}}</code> each, saved templates, attachments and scheduled sends.</p>
-        </article>
-        <article class="card" data-r style="--i:1">
-          <div class="mini">
-            <div class="req"><span>POST · key <b>order-1042</b></span><span class="ok">202</span></div>
-            <div class="req"><span>retry · <b>same key</b></span><span class="ok">same result</span></div>
-          </div>
-          <span class="tag">Reliability</span>
-          <h3>Safe to retry</h3>
-          <p>Send an <code>Idempotency-Key</code>; a retried call returns the original answer instead of emailing twice.</p>
-        </article>
-        <article class="card" data-r style="--i:2">
-          <div class="mini">
-            <div class="trail"><span>queued</span><span>signed as acme.com</span><span>connected · TLS 1.3</span><span class="ok">sent · 250 OK</span></div>
-          </div>
-          <span class="tag">Visibility</span>
-          <h3>Follow every message</h3>
-          <p>The full trail, down to the receiving server's reply. Signed webhooks, or one ordered feed to reconcile.</p>
-        </article>
-        <article class="card" data-r style="--i:3">
-          <div class="mini">
-            <dl class="kv"><dt>host</dt><dd>smtp.daak.example</dd><dt>port</dt><dd>587 · 465</dd><dt>user</dt><dd>anything</dd><dt>password</dt><dd>your API key</dd></dl>
-          </div>
-          <span class="tag">SMTP</span>
-          <h3>SMTP when you need it</h3>
-          <p>Apps that only speak SMTP connect with an API key as the password. Same tracking, same suppressions.</p>
-        </article>
-        <article class="card" data-r style="--i:4">
-          <div class="mini">
-            <div class="urlbar"><svg class="i"><use href="#i-lock"/></svg>links.acme.com/c/7f3a…</div>
-            <div class="urlbar" style="opacity:.6"><svg class="i"><use href="#i-lock"/></svg>links.acme.com/u/2b91…</div>
-          </div>
-          <span class="tag">Your domain</span>
-          <h3>Links on your own domain</h3>
-          <p>Opens, clicks and one-click unsubscribes run on your subdomain, with certificates issued automatically.</p>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- Real dashboard -->
-  <section class="rv">
-    <div class="wrap">
-      <div class="head">
-        <span class="eyebrow" data-r><svg class="i"><use href="#i-layout"/></svg>Dashboard</span>
-        <h2 data-r style="--i:1">See what happened to <span class="serif">every</span> message.</h2>
-        <p class="lead" data-r style="--i:2">Search sends, verify domains, manage keys, webhooks, templates and suppressions, and bring your team in. Same data as the API, nothing hidden.</p>
-      </div>
-      <div class="shot" data-r style="--i:3">
-        <picture>
-          <source media="(prefers-color-scheme: dark)" srcset="img/dashboard-dark.png">
-          <img src="img/dashboard-light.png" alt="The Daak dashboard overview: today's sent, bounced and complained counts, a delivery chart and recent messages." width="1440" height="900" loading="lazy" decoding="async">
-        </picture>
-        <span class="label-example">Example data</span>
-        <div class="float polaroid f-shot-a"><span class="tick"><svg class="i i-sm"><use href="#i-check"/></svg></span><span>Domain verified · <b>acme.com</b></span></div>
-        <div class="float polaroid f-shot-b"><span>webhook <b>message.sent</b> · 200</span></div>
-        <span class="float f-shot-note hand">your whole team sees the same thing</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- MCP -->
-  <section id="mcp" class="tinted rv">
-    <div class="wrap split">
-      <div class="head">
-        <span class="eyebrow" data-r><svg class="i"><use href="#i-bot"/></svg>AI assistants</span>
-        <h2 data-r style="--i:1">Let your assistant <span class="serif">send</span> for you.</h2>
-        <p class="lead" data-r style="--i:2">Daak is a hosted MCP server. Connect it once and Claude, ChatGPT or Cursor can send, check delivery and manage domains, within the same limits as your key.</p>
-        <ul class="checks" data-r style="--i:3">
-          <li><svg class="i i-sm"><use href="#i-check"/></svg>Claude Code, Cursor and VS Code connect with an API key.</li>
-          <li><svg class="i i-sm"><use href="#i-check"/></svg>Claude.ai and ChatGPT connect by signing in; the app gets its own revocable key.</li>
-          <li><svg class="i i-sm"><use href="#i-check"/></svg>No tools for keys, webhooks or your team: an assistant can't mint credentials.</li>
-        </ul>
-      </div>
-      <div class="mcp-visual" data-r style="--i:2">
-        <span class="float f-mcp-note hand">it really does work</span>
-        <div class="panel" aria-label="Example assistant session">
-          <div class="panel-bar"><div class="dots" aria-hidden="true"><i></i><i></i><i></i></div><span class="panel-title">claude · daak connected</span></div>
-          <ol class="convo">
-            <li><span class="who">you</span><span>Email the 12 people who signed up today a welcome note from hello@acme.com. Use their first names.</span></li>
-            <li><span class="who">tool</span><span class="tool"><b>send_broadcast</b>(from: "hello@acme.com", subject: "Welcome, {{first_name}}", recipients: 12)</span></li>
-            <li><span class="who">result</span><span class="tool"><span class="ok">12 queued</span> · broadcast 01a3e9…</span></li>
-            <li><span class="who">claude</span><span>Done. All 12 are queued. Want me to check delivery in a minute?</span></li>
-          </ol>
-        </div>
-        <div class="float f-clients" aria-label="Works with"><span>Claude Code</span><span>Claude.ai</span><span>ChatGPT</span><span>Cursor</span><span>VS Code</span></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Deliverability -->
-  <section id="delivery" class="rv">
-    <div class="wrap">
-      <div class="head">
-        <span class="eyebrow" data-r><svg class="i"><use href="#i-shield"/></svg>Deliverability</span>
-        <h2 data-r style="--i:1">No relay in the <span class="serif">middle.</span></h2>
-        <p class="lead" data-r style="--i:2">Daak is the mail server. It signs as your domain, talks to Gmail and Outlook directly, paces itself to each provider's limits, and stops mailing addresses that bounce or complain.</p>
-      </div>
-      <ol class="flow">
-        <li class="step" data-r style="--i:2"><span class="node"><svg class="i"><use href="#i-code"/></svg></span><h3>Your app calls</h3><p>Validated, quota-checked and queued in milliseconds. Suppressed addresses are skipped.</p></li>
-        <li class="step" data-r style="--i:3"><span class="node"><svg class="i"><use href="#i-shield"/></svg></span><h3>Signed as you</h3><p>DKIM with your key, SPF and DMARC aligned, one-click unsubscribe on bulk mail.</p></li>
-        <li class="step" data-r style="--i:4"><span class="node"><svg class="i"><use href="#i-lock"/></svg></span><h3>Delivered over TLS</h3><p>Straight to the recipient's server, paced per provider, MTA-STS honoured, retried with backoff.</p></li>
-        <li class="step" data-r style="--i:5"><span class="node"><svg class="i"><use href="#i-check"/></svg></span><h3>Outcome reported</h3><p>Sent, bounced or complained comes back as an event; bad addresses are suppressed for you.</p></li>
+    <div class="panel">
+      <div class="panel-bar"><span class="panel-title">What happens next</span><button class="replay copy" type="button">Replay</button></div>
+      <ol class="log">
+        <li style="--i:0"><time>0 ms</time><span><b>Accepted</b>Your call returns 202 and a message ID.</span></li>
+        <li style="--i:1"><time>+7 ms</time><span><b>Signed</b>DKIM, with the key for acme.com.</span></li>
+        <li style="--i:2"><time>+182 ms</time><span><b>Connected</b>gmail-smtp-in.l.google.com over TLS 1.3.</span></li>
+        <li class="ok" style="--i:3"><time>+704 ms</time><span><b>Sent</b>Gmail answered <code>250 2.0.0 OK</code>.</span></li>
+        <li style="--i:4"><time>+896 ms</time><span><b>Reported</b>Your webhook has the event.</span></li>
       </ol>
-      <div class="stats">
-        <div class="stat" data-r style="--i:2"><b data-count="100000">100,000</b><span>recipients in one broadcast call</span></div>
-        <div class="stat" data-r style="--i:3"><b data-count="500">500</b><span>different emails per batch call</span></div>
-        <div class="stat" data-r style="--i:4"><b data-count="111" data-suffix="/s">111/s</b><span>signed and delivered, on a 4-core laptop</span></div>
-        <div class="stat" data-r style="--i:5"><b>0</b><span>third-party relays between you and the inbox</span></div>
-      </div>
+      <p class="log-foot">Example message. Times count from the API call.</p>
     </div>
-  </section>
-
-  <!-- Pricing -->
-  <section id="pricing" class="tinted rv">
-    <div class="wrap">
-      <div class="head">
-        <span class="eyebrow" data-r><svg class="i"><use href="#i-wallet"/></svg>Pricing</span>
-        <h2 data-r style="--i:1">Pay for <span class="serif">volume.</span> Every feature in every plan.</h2>
-      </div>
-      <div class="plans">
-        <div class="plan" data-r style="--i:1">
-          <h3>Free</h3>
-          <div class="price"><b>₹0</b></div>
-          <p class="volume">100 emails a day<small>About 3,000 a month</small></p>
-          <a class="btn" data-app-path="/signup" href="/signup">Start free</a>
-        </div>
-        <div class="plan featured" data-r style="--i:2">
-          <span class="plan-note hand">most teams start here</span>
-          <h3>Starter</h3>
-          <div class="price"><b>₹799</b><span>/month</span></div>
-          <p class="volume">2,000 emails a day<small>About 60,000 a month</small></p>
-          <a class="btn btn-red" data-app-path="/signup" href="/signup">Choose Starter</a>
-        </div>
-        <div class="plan" data-r style="--i:3">
-          <h3>Growth</h3>
-          <div class="price"><b>₹2,499</b><span>/month</span></div>
-          <p class="volume">10,000 emails a day<small>About 300,000 a month</small></p>
-          <a class="btn" data-app-path="/signup" href="/signup">Choose Growth</a>
-        </div>
-        <div class="plan" data-r style="--i:4">
-          <h3>Scale</h3>
-          <div class="price"><b>₹7,999</b><span>/month</span></div>
-          <p class="volume">50,000 emails a day<small>About 1.5 million a month</small></p>
-          <a class="btn" data-app-path="/signup" href="/signup">Choose Scale</a>
-        </div>
-      </div>
-      <ul class="included" data-r style="--i:5">
-        <li><svg class="i i-sm"><use href="#i-check"/></svg>HTTP API, SMTP and MCP</li>
-        <li><svg class="i i-sm"><use href="#i-check"/></svg>Templates, batches and broadcasts</li>
-        <li><svg class="i i-sm"><use href="#i-check"/></svg>Webhooks and the event feed</li>
-        <li><svg class="i i-sm"><use href="#i-check"/></svg>Tracking on your own domain</li>
-        <li><svg class="i i-sm"><use href="#i-check"/></svg>Bounce, complaint and unsubscribe handling</li>
-        <li><svg class="i i-sm"><use href="#i-check"/></svg>Your whole team, no seat fees</li>
-      </ul>
-      <p class="fine">Prices in Indian rupees, plus GST. Each recipient counts as one email. Paid plans renew monthly through Razorpay; cancel any time and the plan runs to the end of the paid month.</p>
-    </div>
-  </section>
-
-  <!-- Closing band -->
-  <div class="band-wrap rv">
-    <div class="wrap">
-      <div class="band">
-        <div>
-          <h2 data-r>Send your first email in <span class="serif">five</span> minutes.</h2>
-          <p data-r style="--i:1">Sign up, add your domain, paste one snippet. Your first hundred emails a day are on us.</p>
-          <div class="hero-actions" data-r style="--i:2">
-            <a class="btn btn-white" data-app-path="/signup" href="/signup">Start sending free <svg class="i i-sm i-arrow"><use href="#i-arrow"/></svg></a>
-            <a class="btn btn-ghost" data-app-path="/login" href="/login">Sign in</a>
-          </div>
-          <span class="band-note hand" data-r style="--i:3"><svg class="doodle draw sparkle" aria-hidden="true"><use href="#d-sparkle"/></svg>no card, no sales call</span>
-        </div>
-        <div class="postbox" aria-hidden="true">
-          <div class="fallback"><svg viewBox="4 1.6 24 29.6"><path d="M7 28.5V11a9 9 0 0 1 18 0v17.5z" fill="#c8371d"/><rect x="7" y="11" width="18" height="2.2" fill="#8f2410"/><rect x="11" y="16.4" width="10" height="2.2" rx="1.1" fill="#2a120b"/><rect x="5" y="27.6" width="22" height="3.4" rx="1.2" fill="#8f2410"/></svg></div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- FAQ -->
-  <section id="faq" class="rv" style="padding-top:88px">
-    <div class="wrap">
-      <div class="head">
-        <span class="eyebrow" data-r><svg class="i"><use href="#i-help"/></svg>FAQ</span>
-        <h2 data-r style="--i:1">Questions, <span class="serif">answered.</span></h2>
-      </div>
-      <div class="faq">
-        <details data-r style="--i:2"><summary>Is Daak a wrapper around SendGrid or Amazon SES?<span class="plus"><svg class="i i-sm"><use href="#i-plus"/></svg></span></summary><p>No. Daak is its own mail server, written in Rust. It looks up each recipient's mail servers and delivers to them directly from our own IP addresses.</p></details>
-        <details data-r style="--i:3"><summary>Do I need my own domain?<span class="plus"><svg class="i i-sm"><use href="#i-plus"/></svg></span></summary><p>Yes. Add a domain in the dashboard and publish the DNS records it shows (DKIM, SPF and DMARC). Mail is signed as your domain, which is what inbox providers check.</p></details>
-        <details data-r style="--i:3"><summary>Can I try it before my domain is set up?<span class="plus"><svg class="i i-sm"><use href="#i-plus"/></svg></span></summary><p>Yes. Create a test key and integrate right away, even while your account is under review. Test sends go through the whole API, webhooks included, but nothing is delivered or counted; send to <code>bounce@…</code> or <code>complain@…</code> to see those outcomes.</p></details>
-        <details data-r style="--i:4"><summary>What happens when an address bounces or someone unsubscribes?<span class="plus"><svg class="i i-sm"><use href="#i-plus"/></svg></span></summary><p>Hard bounces, spam complaints and unsubscribes add the address to your suppression list, and later sends to it are skipped. You can see and edit the list any time.</p></details>
-        <details data-r style="--i:5"><summary>Can I use it from Claude or ChatGPT?<span class="plus"><svg class="i i-sm"><use href="#i-plus"/></svg></span></summary><p>Yes. Add the MCP URL as a connector and sign in. Claude Code, Cursor and VS Code can use an API key instead.</p></details>
-        <details data-r style="--i:6"><summary>How long do you keep my messages?<span class="plus"><svg class="i i-sm"><use href="#i-plus"/></svg></span></summary><p>Message bodies and attachments are deleted 7 days after delivery. Delivery records (who, when, outcome) are kept for a year. See the <a href="privacy.html">privacy policy</a>.</p></details>
-        <details data-r style="--i:7"><summary>What can't I send?<span class="plus"><svg class="i i-sm"><use href="#i-plus"/></svg></span></summary><p>Mail to people who didn't ask for it, purchased lists, phishing, malware and anything illegal. The <a href="acceptable-use.html">acceptable use policy</a> has the full list; accounts that break it are paused.</p></details>
-        <details data-r style="--i:8"><summary>What counts toward my daily limit?<span class="plus"><svg class="i i-sm"><use href="#i-plus"/></svg></span></summary><p>Every recipient of every message, cc and bcc included. Limits reset at midnight UTC, and a request that would go over is refused with a clear error, never half-sent.</p></details>
-      </div>
-    </div>
-  </section>
-</main>
-
-<div class="footer-wrap">
-  <div class="wrap">
-    <footer class="panel-foot">
-      <div class="foot">
-        <div>
-          <img src="brand/daak-wordmark-on-dark.svg" alt="Daak" width="96" height="28">
-          <p style="margin-top:14px;max-width:22rem">Daak (डाक) means post. An email API for developers and AI assistants, built from scratch in Rust.</p>
-        </div>
-        <div><h4>Product</h4><ul><li><a href="#product">Features</a></li><li><a href="#mcp">AI assistants</a></li><li><a href="#pricing">Pricing</a></li><li><a href="docs/">Docs</a></li></ul></div>
-        <div><h4>Account</h4><ul><li><a data-app-path="/signup" href="/signup">Start free</a></li><li><a data-app-path="/login" href="/login">Sign in</a></li></ul></div>
-        <div><h4>Legal</h4><ul><li><a href="terms.html">Terms</a></li><li><a href="acceptable-use.html">Acceptable use</a></li><li><a href="privacy.html">Privacy</a></li></ul></div>
-      </div>
-      <div class="foot-legal"><span>© <span data-year>2026</span> Daak</span><span>Made in India</span></div>
-      <div class="bigword" aria-hidden="true"><img src="brand/daak-wordmark-on-dark.svg" alt="" width="1200" height="263" loading="lazy"></div>
-    </footer>
   </div>
 </div>
 
-<script type="module">
-  // The 3D post box loads only when the closing band is near, with WebGL, and without reduced motion.
-  const box = document.querySelector(".postbox")
-  const ok = !matchMedia("(prefers-reduced-motion: reduce)").matches && !!document.createElement("canvas").getContext("webgl2")
-  if (box && ok && "IntersectionObserver" in window) {
-    const io = new IntersectionObserver(async ([e]) => {
-      if (!e.isIntersecting) return
-      io.disconnect()
-      try { (await import("./js/postbox3d.js")).mount(box) } catch (err) { console.warn("3D post box unavailable", err) }
-    }, { rootMargin: "400px" })
-    io.observe(box)
-  }
-</script>
+<section id="delivery" class="wrap">
+  <div class="head">
+    <h2>The whole trip is one conversation.</h2>
+    <p class="lead">There is no relay in the middle. Daak opens the connection to the recipient's server itself, so when something goes wrong you see the actual answer.</p>
+  </div>
+  <ol class="wire" aria-label="Example SMTP conversation between Daak and Gmail">
+    <li><p class="say"><span class="who">Gmail</span><code>220 mx.google.com ESMTP</code></p><p>Daak looks up where the recipient's mail is handled and connects there, at the pace that provider allows.</p></li>
+    <li><p class="say"><span class="who me">Daak</span><code>STARTTLS</code></p><p>The connection is encrypted, and a domain's MTA-STS policy is honoured when it publishes one.</p></li>
+    <li><p class="say"><span class="who me">Daak</span><code>MAIL FROM:&lt;…@bounce.acme.com&gt;</code></p><p>Bounces come back to a subdomain of yours, which keeps SPF aligned with the address people see.</p></li>
+    <li><p class="say"><span class="who me">Daak</span><code>DKIM-Signature: d=acme.com; s=dk1; …</code></p><p>The message carries your domain's signature. Bulk mail also carries one-click unsubscribe.</p></li>
+    <li class="ok"><p class="say"><span class="who">Gmail</span><code>250 2.0.0 OK</code></p><p>That reply is kept with the message. Had it been “try later”, Daak would retry with growing gaps. Had it been “no such user”, the address would join your suppression list.</p></li>
+  </ol>
+</section>
+
+<section id="sending" class="wrap">
+  <div class="head">
+    <h2>One person or a hundred thousand.</h2>
+    <p class="lead">A password reset and a newsletter go through the same API. Every route shares your domains, tracking and suppression list.</p>
+  </div>
+  <table class="spec">
+    <thead><tr><th scope="col">Route</th><th scope="col">For</th><th scope="col">Most per call</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><code>POST /v1/messages</code></th><td>Receipts, codes and alerts, with cc, bcc, attachments and scheduling</td><td>50 recipients</td></tr>
+      <tr><th scope="row"><code>POST /v1/messages/batch</code></th><td>Many different emails at once</td><td>500 emails</td></tr>
+      <tr><th scope="row"><code>POST /v1/broadcasts</code></th><td>One email to a list, with <code>{{vars}}</code> for each person</td><td>100,000 recipients</td></tr>
+      <tr><th scope="row"><code>SMTP 587 or 465</code></th><td>Apps that only speak SMTP, with your API key as the password</td><td>Same tracking</td></tr>
+    </tbody>
+  </table>
+  <p class="small">Measured on a 4-core laptop: 111 messages signed and delivered every second.</p>
+</section>
+
+<section class="wrap">
+  <div class="head">
+    <h2>See exactly what the server said.</h2>
+    <p class="lead">Point at a day and every figure reads that day. Open a message and its whole trip is there, with refusals explained in plain words.</p>
+  </div>
+  <figure class="shot">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="img/dashboard-dark.png">
+      <img src="img/dashboard-light.png" alt="The Daak dashboard: sent, delivered, bounced and spam figures above a chart of messages per day, with the latest messages below." width="1440" height="900" loading="lazy" decoding="async">
+    </picture>
+    <figcaption class="small">The dashboard, with example data.</figcaption>
+  </figure>
+</section>
+
+<section id="mcp" class="wrap split">
+  <div>
+    <h2>Ask your assistant to send it.</h2>
+    <p class="lead">Daak is also a hosted MCP server. Claude, ChatGPT and Cursor can send, check delivery and manage domains, within the limits of the key you give them.</p>
+    <ul class="plain">
+      <li>Claude Code, Cursor and VS Code connect with an API key.</li>
+      <li>Claude.ai and ChatGPT connect by signing in, and get a key you can revoke.</li>
+      <li>There are no tools for keys, webhooks or your team, so an assistant can't give itself more access.</li>
+    </ul>
+  </div>
+  <ol class="convo" aria-label="Example conversation with an assistant">
+    <li class="you"><span class="sr">You: </span>Email the 12 people who signed up today a welcome note from hello@acme.com. Use their first names.</li>
+    <li class="tool"><code>send_broadcast</code><span>Welcome, {{first_name}}</span><b>12 queued</b></li>
+    <li><span class="sr">Assistant: </span>Done. All 12 are queued. Want me to check delivery in a minute?</li>
+    <li class="you"><span class="sr">You: </span>Yes please.</li>
+  </ol>
+</section>
+
+<section class="wrap">
+  <h2>The parts you would otherwise build.</h2>
+  <dl class="parts">
+    <div><dt>Retries that can't send twice</dt><dd>Add an <code>Idempotency-Key</code>. Repeating the call returns the first answer.</dd></div>
+    <div><dt>A list of who not to mail</dt><dd>Hard bounces, complaints and unsubscribes are added for you, and skipped from then on.</dd></div>
+    <div><dt>Events you can check</dt><dd>Webhooks are signed. Missed some? Read the same events, in order, from one feed.</dd></div>
+    <div><dt>Links on your own domain</dt><dd>Opens, clicks and unsubscribes use your subdomain, with certificates issued for you.</dd></div>
+    <div><dt>A test mode that goes all the way</dt><dd>Test keys run the whole API and fire your webhooks. Nothing is delivered or counted.</dd></div>
+    <div><dt>Content that doesn't linger</dt><dd>Message bodies are deleted 7 days after delivery. The record of what happened stays for a year.</dd></div>
+  </dl>
+</section>
+
+<section id="pricing" class="wrap">
+  <div class="head">
+    <h2>Pay for volume. Every feature is included.</h2>
+  </div>
+  <div class="picker" hidden>
+    <label for="volume">On your busiest day, you send</label>
+    <output for="volume" id="volume-out"></output>
+    <input id="volume" type="range" min="0" max="100" value="58">
+  </div>
+  <table class="spec plans">
+    <thead><tr><th scope="col">Plan</th><th scope="col">Price</th><th scope="col">Emails</th><th scope="col" class="hide-s">In a month, about</th><th scope="col"><span class="sr">Choose</span></th></tr></thead>
+    <tbody>
+      <tr data-cap="100"><th scope="row">Free</th><td>₹0</td><td>100<span class="per"> a day</span></td><td class="hide-s">3,000</td><td class="act"><a class="btn btn-sm" data-app-path="/signup" href="/signup">Start free</a></td></tr>
+      <tr data-cap="2000"><th scope="row">Starter</th><td>₹799<span class="per"> a month</span></td><td>2,000<span class="per"> a day</span></td><td class="hide-s">60,000</td><td class="act"><a class="btn btn-sm" data-app-path="/signup" href="/signup">Choose Starter</a></td></tr>
+      <tr data-cap="10000"><th scope="row">Growth</th><td>₹2,499<span class="per"> a month</span></td><td>10,000<span class="per"> a day</span></td><td class="hide-s">300,000</td><td class="act"><a class="btn btn-sm" data-app-path="/signup" href="/signup">Choose Growth</a></td></tr>
+      <tr data-cap="50000"><th scope="row">Scale</th><td>₹7,999<span class="per"> a month</span></td><td>50,000<span class="per"> a day</span></td><td class="hide-s">1.5 million</td><td class="act"><a class="btn btn-sm" data-app-path="/signup" href="/signup">Choose Scale</a></td></tr>
+    </tbody>
+  </table>
+  <p class="small">In Indian rupees, plus GST. Each recipient counts as one email. Your whole team is included, with no seat fees. Paid plans renew monthly through Razorpay; cancel any time and the plan runs to the end of the month you paid for.</p>
+</section>
+
+<section id="faq" class="wrap split faq-split">
+  <h2>Questions people ask first</h2>
+  <div class="faq">
+    <details><summary>Is Daak a wrapper around SendGrid or Amazon SES?<svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg></summary><p>No. Daak is its own mail server, written in Rust. It looks up each recipient's mail servers and delivers to them directly from our own IP addresses.</p></details>
+    <details><summary>Do I need my own domain?<svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg></summary><p>Yes. Add a domain in the dashboard and publish the DNS records it shows (DKIM, SPF and DMARC). Mail is signed as your domain, which is what inbox providers check.</p></details>
+    <details><summary>Can I try it before my domain is set up?<svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg></summary><p>Yes. Create a test key and integrate right away, even while your account is under review. Test sends go through the whole API, webhooks included, but nothing is delivered or counted; send to <code>bounce@…</code> or <code>complain@…</code> to see those outcomes.</p></details>
+    <details><summary>What happens when an address bounces or someone unsubscribes?<svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg></summary><p>Hard bounces, spam complaints and unsubscribes add the address to your suppression list, and later sends to it are skipped. You can see and edit the list any time.</p></details>
+    <details><summary>Can I use it from Claude or ChatGPT?<svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg></summary><p>Yes. Add the MCP URL as a connector and sign in. Claude Code, Cursor and VS Code can use an API key instead.</p></details>
+    <details><summary>How long do you keep my messages?<svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg></summary><p>Message bodies and attachments are deleted 7 days after delivery. Delivery records (who, when, outcome) are kept for a year. See the <a href="privacy.html">privacy policy</a>.</p></details>
+    <details><summary>What can't I send?<svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg></summary><p>Mail to people who didn't ask for it, purchased lists, phishing, malware and anything illegal. The <a href="acceptable-use.html">acceptable use policy</a> has the full list; accounts that break it are paused.</p></details>
+    <details><summary>What counts toward my daily limit?<svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg></summary><p>Every recipient of every message, cc and bcc included. Limits reset at midnight UTC, and a request that would go over is refused with a clear error, never half-sent.</p></details>
+  </div>
+</section>
+</main>
+
+<section class="close">
+  <div class="wrap">
+    <div>
+      <h2>Post your first letter.</h2>
+      <p>Add your domain, paste one snippet, and watch the reply come back.</p>
+      <a class="btn btn-white" data-app-path="/signup" href="/signup">Start sending free</a>
+    </div>
+    <div class="engraving" aria-hidden="true"></div>
+  </div>
+</section>
+
+<footer class="site-foot wrap">
+  <div class="foot">
+    <div>
+      <picture><source media="(prefers-color-scheme: dark)" srcset="brand/daak-wordmark-on-dark.svg"><img src="brand/daak-wordmark.svg" alt="Daak" width="90" height="26"></picture>
+      <p>Daak (<span lang="hi">डाक</span>) means post. An email API built from scratch in Rust.</p>
+    </div>
+    <div><h3>Product</h3><ul><li><a href="#delivery">Delivery</a></li><li><a href="#mcp">AI assistants</a></li><li><a href="#pricing">Pricing</a></li><li><a href="docs/">Docs</a></li></ul></div>
+    <div><h3>Account</h3><ul><li><a data-app-path="/signup" href="/signup">Start free</a></li><li><a data-app-path="/login" href="/login">Sign in</a></li></ul></div>
+    <div><h3>Legal</h3><ul><li><a href="terms.html">Terms</a></li><li><a href="acceptable-use.html">Acceptable use</a></li><li><a href="privacy.html">Privacy</a></li></ul></div>
+  </div>
+  <div class="foot-legal"><span>© <span data-year>2026</span> Daak</span><span>Made in India</span></div>
+</footer>
 </body>
 </html>

@@ -1,8 +1,7 @@
-import { useState, type ReactNode } from "react"
+import { useMemo, useState, type ReactNode } from "react"
 import { NavLink, useLocation, useNavigate } from "react-router"
 import { useQueryClient } from "@tanstack/react-query"
 import {
-  BookOpen,
   ChevronsUpDown,
   Code,
   FileText,
@@ -17,6 +16,7 @@ import {
   Monitor,
   Moon,
   Network,
+  Search,
   Send,
   Settings,
   ShieldAlert,
@@ -29,6 +29,7 @@ import {
   MailCheck,
 } from "lucide-react"
 import { toast } from "sonner"
+import { CommandMenu, isMac, type Command } from "@/components/command-menu"
 import { Logo } from "@/components/logo"
 import { Button } from "@/components/ui/button"
 import {
@@ -60,24 +61,33 @@ import {
 import { api, useApi, type ApiError, type Me } from "@/lib/api"
 import { useTheme, type ThemeChoice } from "@/lib/theme"
 
-type Item = { to: string; label: string; icon: typeof Mail; badge?: number }
+type Item = Command & { badge?: number }
 
 const SENDING: Item[] = [
   { to: "/", label: "Overview", icon: LayoutDashboard },
-  { to: "/messages", label: "Messages", icon: Mail },
-  { to: "/broadcasts", label: "Broadcasts", icon: Send },
+  { to: "/messages", label: "Messages", icon: Mail, words: "log sent bounced search" },
+  { to: "/broadcasts", label: "Broadcasts", icon: Send, words: "newsletter campaign bulk" },
   { to: "/templates", label: "Templates", icon: FileText },
 ]
 const SETUP: Item[] = [
-  { to: "/domains", label: "Domains", icon: Globe },
-  { to: "/api-keys", label: "API keys", icon: KeyRound },
-  { to: "/webhooks", label: "Webhooks", icon: Webhook },
-  { to: "/suppressions", label: "Suppressions", icon: ShieldBan },
-  { to: "/quickstart", label: "Quickstart", icon: Code },
+  { to: "/domains", label: "Domains", icon: Globe, words: "dns dkim spf dmarc" },
+  { to: "/api-keys", label: "API keys", icon: KeyRound, words: "token secret create" },
+  { to: "/webhooks", label: "Webhooks", icon: Webhook, words: "endpoint events" },
+  { to: "/suppressions", label: "Suppressions", icon: ShieldBan, words: "unsubscribed blocked bounced" },
+  { to: "/quickstart", label: "Quickstart", icon: Code, words: "docs curl smtp python node mcp" },
 ]
 const ACCOUNT: Item[] = [
-  { to: "/team", label: "Team", icon: Users },
-  { to: "/settings", label: "Settings", icon: Settings },
+  { to: "/team", label: "Team", icon: Users, words: "invite members" },
+  { to: "/settings", label: "Settings", icon: Settings, words: "plan billing password profile" },
+]
+
+const OPERATOR: Item[] = [
+  { to: "/operator", label: "Overview", icon: Gauge },
+  { to: "/operator/tenants", label: "Tenants", icon: Building2 },
+  { to: "/operator/reviews", label: "Review queue", icon: ListChecks },
+  { to: "/operator/ips", label: "IPs and warmup", icon: Network },
+  { to: "/operator/queue", label: "Queue", icon: Inbox },
+  { to: "/operator/abuse", label: "Abuse desk", icon: ShieldAlert },
 ]
 
 type OpOverview = { pending_reviews: number; open_abuse_reports: number; tenants: Record<string, number> }
@@ -128,7 +138,7 @@ function UserMenu({ me }: { me: Me }) {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <SidebarMenuButton size="lg" className="data-[state=open]:bg-sidebar-accent">
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-md border bg-background text-xs font-medium">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-background text-xs font-medium shadow-surface">
             {initials}
           </span>
           <span className="grid min-w-0 flex-1 text-left leading-tight">
@@ -187,17 +197,24 @@ function ThemeToggle() {
 export function AppShell({ me, children }: { me: Me; children: ReactNode }) {
   const op = me.user.is_operator
   const opStats = useApi<OpOverview>(["admin", "overview"], op ? "/admin/overview" : null, { refetchInterval: 60_000 })
-  const ops: Item[] = [
-    { to: "/operator", label: "Overview", icon: Gauge },
-    { to: "/operator/tenants", label: "Tenants", icon: Building2, badge: opStats.data?.tenants?.pending },
-    { to: "/operator/reviews", label: "Review queue", icon: ListChecks, badge: opStats.data?.pending_reviews },
-    { to: "/operator/ips", label: "IPs and warmup", icon: Network },
-    { to: "/operator/queue", label: "Queue", icon: Inbox },
-    { to: "/operator/abuse", label: "Abuse desk", icon: ShieldAlert, badge: opStats.data?.open_abuse_reports },
-  ]
+  const badges: Record<string, number | undefined> = {
+    "/operator/tenants": opStats.data?.tenants?.pending,
+    "/operator/reviews": opStats.data?.pending_reviews,
+    "/operator/abuse": opStats.data?.open_abuse_reports,
+  }
+  const ops: Item[] = OPERATOR.map((i) => ({ ...i, badge: badges[i.to] }))
+  const [menu, setMenu] = useState(false)
+  const commands = useMemo<Command[]>(
+    () => [
+      ...(me.tenant ? [...SENDING, ...SETUP, ...ACCOUNT] : ACCOUNT.filter((i) => i.to === "/settings")),
+      ...(op ? OPERATOR.map((i) => ({ ...i, label: `Operator: ${i.label}` })) : []),
+    ],
+    [me.tenant, op],
+  )
   return (
     <SidebarProvider>
-      <Sidebar collapsible="icon">
+      <CommandMenu open={menu} onOpenChange={setMenu} commands={commands} canSearch={!!me.tenant} />
+      <Sidebar collapsible="icon" variant="inset">
         <SidebarHeader className="h-12 justify-center px-3 group-data-[collapsible=icon]:px-2">
           <Logo className="[&>span]:group-data-[collapsible=icon]:hidden" />
         </SidebarHeader>
@@ -221,20 +238,21 @@ export function AppShell({ me, children }: { me: Me; children: ReactNode }) {
         </SidebarFooter>
       </Sidebar>
       <SidebarInset className="min-w-0">
-        <header className="sticky top-0 z-10 flex h-12 items-center gap-2 border-b bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/80">
-          <SidebarTrigger className="-ml-1" />
-          <div className="ml-auto flex items-center gap-1">
-            {me.tenant && (
-              <Button variant="ghost" size="sm" asChild className="text-muted-foreground">
-                <NavLink to="/quickstart">
-                  <BookOpen /> Docs
-                </NavLink>
-              </Button>
-            )}
-            <ThemeToggle />
-          </div>
+        <header className="sticky top-0 z-20 flex h-12 items-center gap-2 bg-background px-3 md:rounded-t-xl">
+          <SidebarTrigger />
+          <button
+            type="button"
+            onClick={() => setMenu(true)}
+            aria-keyshortcuts="Control+K Meta+K"
+            className="ml-auto flex h-8 w-full max-w-64 items-center gap-2 rounded-md bg-muted px-2.5 text-[13px] text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <Search className="size-3.5 shrink-0" aria-hidden />
+            <span className="truncate">Search or jump to</span>
+            <kbd className="ml-auto hidden font-sans text-xs sm:block">{isMac ? "⌘K" : "Ctrl K"}</kbd>
+          </button>
+          <ThemeToggle />
         </header>
-        <div className="mx-auto w-full max-w-6xl min-w-0 px-4 py-6 sm:px-6 lg:px-8">
+        <div className="mx-auto w-full max-w-6xl min-w-0 px-4 pt-5 pb-16 sm:px-6 lg:px-8">
           {me.user.email_verified === false && <VerifyNotice email={me.user.email} />}
           {children}
         </div>
@@ -277,7 +295,7 @@ function VerifyNotice({ email }: { email: string }) {
     }
   }
   return (
-    <div className="mb-6 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border bg-muted/40 px-3 py-2 text-sm rise">
+    <div className="mb-6 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl bg-muted px-4 py-2 text-sm rise">
       <MailCheck className="size-4 shrink-0 text-muted-foreground" aria-hidden />
       <p className="min-w-0 flex-1 text-muted-foreground">
         Confirm your email to get your account reviewed. We sent a link to <span className="font-medium text-foreground">{email}</span>.

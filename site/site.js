@@ -1,6 +1,4 @@
-// Daak site: app links, header, code tabs, copy, section reveals, counters, the delivery log. No dependencies.
-
-const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches
+// Daak site: app links, header, code tabs, copy, the delivery log, the plan picker. No dependencies.
 
 // Where the app lives. Empty = this host; set <meta name="app-url"> when the site is hosted apart from the app.
 const app = (document.querySelector('meta[name="app-url"]')?.content || "").replace(/\/$/, "")
@@ -8,7 +6,7 @@ document.querySelectorAll("[data-app-path]").forEach((a) => (a.href = app + a.da
 document.querySelectorAll(".app-origin").forEach((el) => (el.textContent = app || location.origin))
 document.querySelectorAll("[data-year]").forEach((el) => (el.textContent = new Date().getFullYear()))
 
-// Header deepens its shadow once the page scrolls; the phone menu closes after a pick.
+// Header gains a hairline once the page scrolls; the phone menu closes after a pick.
 const header = document.querySelector(".header")
 const onScroll = () => header?.classList.toggle("scrolled", scrollY > 8)
 addEventListener("scroll", onScroll, { passive: true })
@@ -53,41 +51,34 @@ document.querySelectorAll("[data-copy]").forEach((btn) => {
   })
 })
 
-// Numbers roll to their value when their section enters.
-const fmt = new Intl.NumberFormat("en-US")
-function count(el) {
-  const to = Number(el.dataset.count), suffix = el.dataset.suffix || ""
-  if (reduced) return
-  const start = performance.now(), dur = 1400
-  const tick = (now) => {
-    const t = Math.min(1, (now - start) / dur), eased = 1 - Math.pow(1 - t, 4)
-    el.textContent = fmt.format(Math.round(to * eased)) + suffix
-    if (t < 1) requestAnimationFrame(tick)
-  }
-  requestAnimationFrame(tick)
-}
-
-// Sections flip to "enter" once; the delivery log plays when it's in view.
+// The delivery log plays once it's in view; Replay runs it again.
 const log = document.querySelector(".log")
-const enter = (el) => {
-  if (el === log) return el.classList.add("play")
-  el.classList.add("enter")
-  el.querySelectorAll("[data-count]").forEach(count)
-}
-if ("IntersectionObserver" in window) {
-  const io = new IntersectionObserver(
-    (entries) => entries.forEach((e) => e.isIntersecting && (enter(e.target), io.unobserve(e.target))),
-    { threshold: 0.12, rootMargin: "0px 0px -60px 0px" },
-  )
-  document.querySelectorAll(".rv").forEach((el) => io.observe(el))
-  if (log) io.observe(log)
-} else {
-  document.querySelectorAll(".rv").forEach(enter)
-  if (log) enter(log)
+if (log) {
+  const io = new IntersectionObserver(([e]) => e.isIntersecting && (log.classList.add("play"), io.disconnect()), { threshold: 0.3 })
+  io.observe(log)
+  document.querySelector(".replay")?.addEventListener("click", () => {
+    log.classList.remove("play")
+    void log.offsetWidth // restart the animation
+    log.classList.add("play")
+  })
 }
 
-document.querySelector(".replay")?.addEventListener("click", () => {
-  log.classList.remove("play")
-  void log.offsetWidth // restart the animation
-  log.classList.add("play")
-})
+// Plan picker: a log scale from 10 to 50,000 a day, rounded to a number people would say. The plan that fits lights up.
+const volume = document.getElementById("volume")
+if (volume) {
+  const out = document.getElementById("volume-out")
+  const rows = [...document.querySelectorAll("[data-cap]")]
+  const update = () => {
+    const raw = 10 * 5000 ** (volume.value / 100)
+    const step = 10 ** Math.floor(Math.log10(raw)) / 2
+    const n = Math.min(50000, Math.round(raw / step) * step)
+    const fit = rows.find((r) => Number(r.dataset.cap) >= n)
+    rows.forEach((r) => r.classList.toggle("fits", r === fit))
+    out.textContent = n.toLocaleString("en-US") + " emails"
+    volume.setAttribute("aria-valuetext", `${out.textContent} a day, fits ${fit.querySelector("th").textContent}`)
+    volume.style.setProperty("--p", volume.value + "%")
+  }
+  volume.addEventListener("input", update)
+  volume.closest(".picker").hidden = false
+  update()
+}

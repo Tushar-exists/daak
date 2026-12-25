@@ -97,6 +97,7 @@ export function SettingsPage() {
           </form>
         </Panel>
 
+        <div className="grid gap-6">
         {t && (
           <Panel title="Sending account">
             <div className="p-4">
@@ -118,15 +119,16 @@ export function SettingsPage() {
             </div>
           </Panel>
         )}
-
-        {t && <PlanPanel owner={me.user.role === "owner"} />}
-
         <Panel title="Session">
           <div className="flex flex-wrap items-center justify-between gap-3 p-4">
             <p className="text-sm text-muted-foreground">Signed in as {me.user.email}</p>
             <Button variant="outline" size="sm" onClick={signOut}><LogOut /> Sign out</Button>
           </div>
         </Panel>
+        </div>
+
+        {t && <PlanPanel owner={me.user.role === "owner"} />}
+
 
         {t && me.user.role === "owner" && <AccountDataPanel accountName={t.name} />}
       </div>

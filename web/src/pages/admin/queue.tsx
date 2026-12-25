@@ -36,7 +36,7 @@ export function QueuePage() {
                   <TableRow key={s.site ?? "?"}>
                     <TableCell className="truncate font-medium" title={s.site ?? ""}>{s.site ?? "Unknown"}</TableCell>
                     <TableCell className="text-right tabular-nums">{num(s.queued)}</TableCell>
-                    <TableCell className={`text-right tabular-nums ${s.deferred ? "text-amber-600 dark:text-amber-500" : ""}`}>{num(s.deferred)}</TableCell>
+                    <TableCell className={`text-right tabular-nums ${s.deferred ? "text-warn" : ""}`}>{num(s.deferred)}</TableCell>
                     <TableCell className="text-right text-muted-foreground tabular-nums">{duration(s.oldest_seconds)}</TableCell>
                   </TableRow>
                 ))}
@@ -58,7 +58,7 @@ export function QueuePage() {
                   <TableRow key={t.tenant_id}>
                     <TableCell className="truncate font-medium" title={t.name}>{t.name}</TableCell>
                     <TableCell className="text-right tabular-nums">{num(t.queued)}</TableCell>
-                    <TableCell className={`text-right tabular-nums ${t.deferred ? "text-amber-600 dark:text-amber-500" : ""}`}>{num(t.deferred)}</TableCell>
+                    <TableCell className={`text-right tabular-nums ${t.deferred ? "text-warn" : ""}`}>{num(t.deferred)}</TableCell>
                     <TableCell className="text-right tabular-nums">{num(t.held)}</TableCell>
                   </TableRow>
                 ))}

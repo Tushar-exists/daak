@@ -131,7 +131,7 @@ export function TenantsPage() {
       {rows && rows.length === 0 ? (
         <EmptyState icon={Building2} title={status === "all" ? "No tenants yet" : `No ${status} tenants`} description="Create one, or open signup and let people apply." />
       ) : (
-        <div className="rounded-lg border">
+        <div className="surface">
           <Table className="table-fixed">
             <TableHeader>
               <TableRow>
@@ -162,7 +162,7 @@ export function TenantsPage() {
                         {num(t.used_today)}<span className="text-muted-foreground"> / {num(t.daily_quota)}</span>
                       </TableCell>
                       <TableCell className="hidden text-right tabular-nums sm:table-cell">{num(t.last_7d.sent)}</TableCell>
-                      <TableCell className={`text-right tabular-nums ${br != null && br > 0.05 ? "text-red-600 dark:text-red-500" : ""}`}>{pct(br)}</TableCell>
+                      <TableCell className={`text-right tabular-nums ${br != null && br > 0.05 ? "text-bad" : ""}`}>{pct(br)}</TableCell>
                     </TableRow>
                   )
                 })
@@ -218,7 +218,7 @@ function TenantSheet({ id, onClose }: { id: string | null; onClose: () => void }
               )}
             </div>
             {t.pause_reason && (t.status === "paused" || t.status === "rejected") && (
-              <p className="rounded-md border border-red-500/30 bg-red-500/5 p-3 text-sm">{t.pause_reason}</p>
+              <p className="rounded-md border border-bad/30 bg-bad/5 p-3 text-sm">{t.pause_reason}</p>
             )}
 
             <div className="grid grid-cols-3 gap-px overflow-hidden rounded-lg border bg-border">

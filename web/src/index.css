@@ -8,51 +8,55 @@
 :root {
   --radius: 0.5rem;
   --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  --foreground: oklch(0.19 0.006 50);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
+  --card-foreground: oklch(0.19 0.006 50);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.19 0.006 50);
+  --primary: oklch(0.22 0.008 50);
   --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
+  --secondary: oklch(0.966 0.003 60);
   --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
+  --muted: oklch(0.966 0.003 60);
+  --muted-foreground: oklch(0.51 0.008 50);
+  --accent: oklch(0.96 0.003 60);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
+  --border: oklch(0.915 0.004 60);
+  --input: oklch(0.89 0.005 60);
   --ring: oklch(0.708 0 0);
-  /* Charts: navy palette (navy, blue, light blue) plus meaning colours. */
-  --chart-1: #183850;
-  --chart-2: #4a74c0;
-  --chart-3: #9db8e3;
-  --chart-4: oklch(0.769 0.188 70.08);
-  --chart-5: oklch(0.577 0.245 27.325);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
+  /* Charts: one quiet series, ink for what's selected, and colour only for trouble. */
+  --chart-bar: oklch(0.865 0.005 60);
+  --chart-ink: oklch(0.22 0.008 50);
+  --bad: oklch(0.55 0.19 28);
+  --warn: oklch(0.555 0.12 62);
+  --good: oklch(0.52 0.12 152);
+  --brand: #c8371d;
+  /* Edges are a ring plus a short soft drop, not a drawn border. */
+  --elev-surface: 0 0 0 1px oklch(0.2 0.01 50 / 0.075), 0 1px 2px -1px oklch(0.2 0.01 50 / 0.08), 0 2px 5px oklch(0.2 0.01 50 / 0.035);
+  --elev-pop: 0 0 0 1px oklch(0.2 0.01 50 / 0.08), 0 4px 10px -2px oklch(0.2 0.01 50 / 0.1), 0 16px 36px -8px oklch(0.2 0.01 50 / 0.18);
+  --sidebar: oklch(0.969 0.003 60);
+  --sidebar-foreground: oklch(0.33 0.007 50);
   --sidebar-primary: oklch(0.205 0 0);
   --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent: oklch(0.925 0.004 60);
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
+  --background: oklch(0.185 0.004 60);
   --foreground: oklch(0.985 0 0);
-  --card: oklch(0.175 0 0);
+  --card: oklch(0.205 0.004 60);
   --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
+  --popover: oklch(0.235 0.004 60);
   --popover-foreground: oklch(0.985 0 0);
   --primary: oklch(0.922 0 0);
   --primary-foreground: oklch(0.205 0 0);
   --secondary: oklch(0.269 0 0);
   --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
+  --muted: oklch(0.255 0.004 60);
   --muted-foreground: oklch(0.708 0 0);
   --accent: oklch(0.269 0 0);
   --accent-foreground: oklch(0.985 0 0);
@@ -60,16 +64,19 @@
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.556 0 0);
-  --chart-1: #9db8e3;
-  --chart-2: #4a74c0;
-  --chart-3: #2b4f6e;
-  --chart-4: oklch(0.769 0.188 70.08);
-  --chart-5: oklch(0.704 0.191 22.216);
-  --sidebar: oklch(0.175 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
+  --chart-bar: oklch(0.36 0.004 60);
+  --chart-ink: oklch(0.96 0.003 60);
+  --bad: oklch(0.7 0.17 26);
+  --warn: oklch(0.79 0.13 75);
+  --good: oklch(0.76 0.14 154);
+  --brand: #e0492c;
+  --elev-surface: 0 0 0 1px oklch(1 0 0 / 0.085);
+  --elev-pop: 0 0 0 1px oklch(1 0 0 / 0.12), 0 16px 40px -8px oklch(0 0 0 / 0.7);
+  --sidebar: oklch(0.145 0.004 60);
+  --sidebar-foreground: oklch(0.83 0.004 60);
   --sidebar-primary: oklch(0.985 0 0);
   --sidebar-primary-foreground: oklch(0.205 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent: oklch(0.235 0.004 60);
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
@@ -100,11 +107,12 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
+  --color-chart-bar: var(--chart-bar);
+  --color-chart-ink: var(--chart-ink);
+  --color-bad: var(--bad);
+  --color-warn: var(--warn);
+  --color-good: var(--good);
+  --color-brand: var(--brand);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -113,27 +121,73 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
-  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-out-quart: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-swap: cubic-bezier(0.77, 0, 0.175, 1);
+  --shadow-surface: var(--elev-surface);
+  --shadow-pop: var(--elev-pop);
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
+  html {
+    scrollbar-color: var(--input) transparent;
+  }
   body {
     @apply bg-background text-foreground antialiased;
     font-feature-settings: "cv11", "ss01";
   }
+  ::selection {
+    background: color-mix(in oklch, var(--brand) 22%, transparent);
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
 }
 
-/* One easing family, 400-700 ms, small staggers. */
+@layer components {
+  /* The one container: panels, tables and stat strips all sit on this. Never nest it. */
+  .surface {
+    @apply overflow-hidden rounded-xl bg-card;
+    box-shadow: var(--elev-surface);
+  }
+  /* Cells that share hairlines, so wrapping to any number of columns stays tidy. */
+  .strip {
+    display: grid;
+  }
+  .strip > * {
+    box-shadow: 1px 0 0 0 var(--border), 0 1px 0 0 var(--border);
+  }
+}
+
+/* The brand's post box, engraved (site/scripts/engrave.py). A mask, so it takes the theme's red. */
+.engraving {
+  aspect-ratio: 720 / 944;
+  background: var(--brand);
+  mask: url("./assets/postbox-engraving.svg") center / contain no-repeat;
+}
+.dark .engraving {
+  mask-image: url("./assets/postbox-engraving-on-dark.svg");
+}
+
+/* Forced colours drop shadows, so edges fall back to a real border. */
+@media (forced-colors: active) {
+  .surface { border: 1px solid; }
+}
+
+/* Entrances only, first paint only. Things people do all day don't animate. */
 @keyframes rise {
   from { opacity: 0; transform: translateY(4px); }
   to { opacity: 1; transform: none; }
 }
 .rise {
-  animation: rise 500ms var(--ease-out-quart) both;
-  animation-delay: calc(var(--i, 0) * 40ms);
+  animation: rise 320ms var(--ease-out-quart) both;
+  animation-delay: calc(var(--i, 0) * 30ms);
+}
+@keyframes grow {
+  from { transform: scaleY(0); }
+  to { transform: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

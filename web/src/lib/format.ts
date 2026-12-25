@@ -28,6 +28,16 @@ export function duration(secs: number | null | undefined) {
   return `${(secs / 86400).toFixed(1)}d`
 }
 
+/** A gap between two events, at the precision that matters: 704 ms, 4.2 s, 5 min. */
+export function gap(ms: number) {
+  if (ms < 1000) return `${Math.max(0, Math.round(ms))} ms`
+  if (ms < 10_000) return `${(ms / 1000).toFixed(1)} s`
+  if (ms < 60_000) return `${Math.round(ms / 1000)} s`
+  if (ms < 3_600_000) return `${Math.round(ms / 60_000)} min`
+  if (ms < 86_400_000) return `${(ms / 3_600_000).toFixed(1)} h`
+  return `${(ms / 86_400_000).toFixed(1)} d`
+}
+
 /** "snake_case" -> "Snake case" */
 export const label = (s: string) => {
   const t = s.replace(/_/g, " ")

@@ -36,7 +36,7 @@ export function AbusePage() {
       {rows && rows.length === 0 ? (
         <EmptyState icon={ShieldAlert} title={all ? "No reports received" : "No open reports"} description="Matched complaints suppress the recipient and notify the tenant automatically." />
       ) : (
-        <div className="rounded-lg border">
+        <div className="surface">
           <Table className="table-fixed">
             <TableHeader>
               <TableRow>

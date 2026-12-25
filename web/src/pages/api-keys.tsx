@@ -100,7 +100,7 @@ export function ApiKeysPage() {
       {rows && rows.length === 0 ? (
         <EmptyState icon={KeyRound} title="No API keys" description="Create a key to send through the API or SMTP." action={createBtn} />
       ) : (
-        <div className="rounded-lg border">
+        <div className="surface">
           <Table className="table-fixed">
             <TableHeader>
               <TableRow>
@@ -118,7 +118,7 @@ export function ApiKeysPage() {
                 rows.map((k) => (
                   <TableRow key={k.id} className={k.revoked_at ? "text-muted-foreground" : undefined}>
                     <TableCell>
-                      <div className="flex min-w-0 items-center gap-2">
+                      <div className="flex min-w-0 flex-wrap items-center gap-x-2">
                         {k.name && <span className="truncate text-sm">{k.name}</span>}
                         <span className="shrink-0 font-mono text-xs text-muted-foreground">{k.prefix}…</span>
                         {k.test && <TestBadge />}

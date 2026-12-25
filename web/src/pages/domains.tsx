@@ -59,7 +59,7 @@ export function DomainsPage() {
       {rows && rows.length === 0 ? (
         <EmptyState icon={Globe} title="No sending domains" description="Add the domain you'll send from, then publish four DNS records." action={addBtn} />
       ) : (
-        <div className="rounded-lg border">
+        <div className="surface">
           <Table className="table-fixed">
             <TableHeader>
               <TableRow>
@@ -74,7 +74,7 @@ export function DomainsPage() {
                 <RowsSkeleton cols={4} rows={3} />
               ) : (
                 rows.map((d) => {
-                  const passed = Object.values(d.checks ?? {}).filter(Boolean).length
+                  const passed = Object.entries(d.checks ?? {}).filter(([k, ok]) => ok && k !== "tracking").length // tracking is optional, so it isn't one of the 4
                   return (
                     <TableRow key={d.id} className="cursor-pointer" tabIndex={0} onClick={() => nav(`/domains/${d.id}`)} onKeyDown={(e) => e.key === "Enter" && nav(`/domains/${d.id}`)}>
                       <TableCell className="truncate font-medium" title={d.name}>{d.name}</TableCell>
@@ -94,8 +94,8 @@ export function DomainsPage() {
 }
 
 function CheckIcon({ state }: { state: boolean | undefined }) {
-  if (state === true) return <CircleCheck className="size-4 text-emerald-600 dark:text-emerald-500" aria-label="Found" />
-  if (state === false) return <CircleX className="size-4 text-red-600 dark:text-red-500" aria-label="Not found" />
+  if (state === true) return <CircleCheck className="size-4 text-good" aria-label="Found" />
+  if (state === false) return <CircleX className="size-4 text-bad" aria-label="Not found" />
   return <CircleDashed className="size-4 text-muted-foreground" aria-label="Not checked yet" />
 }
 

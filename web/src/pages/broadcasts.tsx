@@ -49,7 +49,7 @@ export function BroadcastsPage() {
           action={<Button size="sm" asChild><Link to="/quickstart#broadcast">See the example</Link></Button>}
         />
       ) : (
-        <div className="rounded-lg border">
+        <div className="surface">
           <Table className="table-fixed">
             <TableHeader>
               <TableRow>

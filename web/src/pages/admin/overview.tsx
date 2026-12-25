@@ -20,7 +20,7 @@ function Attention({ to, count, label }: { to: string; count: number; label: str
   return (
     <Link to={to} className="group flex items-center justify-between gap-3 px-4 py-3 text-sm transition-colors hover:bg-muted/50">
       <span className="flex items-center gap-2">
-        <span className={`size-1.5 rounded-full ${count ? "bg-amber-500" : "bg-emerald-500"}`} aria-hidden />
+        <span className={`size-1.5 rounded-full ${count ? "bg-warn" : "bg-good"}`} aria-hidden />
         {label}
       </span>
       <span className="flex items-center gap-2 text-muted-foreground tabular-nums">

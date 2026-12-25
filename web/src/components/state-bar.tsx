@@ -3,15 +3,15 @@ import { cn } from "@/lib/utils"
 
 /** Order and colour of message states in progress bars. */
 const SEGMENTS: Array<[string, string]> = [
-  ["sent", "bg-emerald-500"],
-  ["bounced", "bg-red-500"],
-  ["expired", "bg-red-300 dark:bg-red-800"],
-  ["deferred", "bg-amber-500"],
-  ["sending", "bg-[#4a74c0]"],
-  ["queued", "bg-[#9db8e3] dark:bg-[#2b4f6e]"],
-  ["held", "bg-amber-300 dark:bg-amber-800"],
-  ["dropped", "bg-neutral-400 dark:bg-neutral-500"],
-  ["cancelled", "bg-neutral-300 dark:bg-neutral-700"],
+  ["sent", "bg-foreground/80"],
+  ["bounced", "bg-bad"],
+  ["expired", "bg-bad/50"],
+  ["deferred", "bg-warn"],
+  ["sending", "bg-foreground/40"],
+  ["queued", "bg-foreground/20"],
+  ["held", "bg-warn/50"],
+  ["dropped", "bg-foreground/30"],
+  ["cancelled", "bg-foreground/10"],
 ]
 
 export const FINAL = ["sent", "bounced", "expired", "dropped", "cancelled"]

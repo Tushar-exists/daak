@@ -127,7 +127,7 @@ export function WebhooksPage() {
         <EmptyState icon={WebhookIcon} title="No webhook endpoints" description="Add an endpoint to receive delivery, bounce and engagement events as they happen." action={addBtn} />
       ) : (
         <div className="grid gap-6">
-          <div className="rounded-lg border">
+          <div className="surface">
             <Table className="table-fixed">
               <TableHeader>
                 <TableRow>

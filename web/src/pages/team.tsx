@@ -92,7 +92,7 @@ export function TeamPage() {
         actions={owner && <Invite onDone={setResult} />}
       />
       <ErrorNote error={list.error} className="mb-3" />
-      <div className="rounded-lg border">
+      <div className="surface">
         <Table className="table-fixed">
           <TableHeader>
             <TableRow>

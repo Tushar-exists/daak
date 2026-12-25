@@ -14,13 +14,18 @@ const useConfig = () => useApi<AuthConfig>(["auth-config"], "/auth/config")
 
 function AuthLayout({ title, subtitle, children, footer }: { title: string; subtitle?: ReactNode; children: ReactNode; footer?: ReactNode }) {
   return (
-    <div className="flex min-h-svh flex-col items-center justify-center bg-muted/30 px-4 py-12">
-      <div className="w-full max-w-sm rise">
-        <Logo className="mb-8" />
-        <h1 className="text-xl font-semibold tracking-tight">{title}</h1>
-        {subtitle && <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>}
-        <div className="mt-6">{children}</div>
-        {footer && <div className="mt-6 text-sm text-muted-foreground">{footer}</div>}
+    <div className="grid min-h-svh bg-background lg:grid-cols-2">
+      <main className="flex flex-col px-6 py-6 sm:px-10">
+        <Logo />
+        <div className="m-auto w-full max-w-sm py-12">
+          <h1 className="text-[28px] leading-8 font-semibold tracking-[-0.03em]">{title}</h1>
+          {subtitle && <p className="mt-2 text-sm text-pretty text-muted-foreground">{subtitle}</p>}
+          <div className="mt-7">{children}</div>
+          {footer && <div className="mt-6 text-sm text-muted-foreground">{footer}</div>}
+        </div>
+      </main>
+      <div className="sticky top-0 hidden h-svh items-center justify-center bg-sidebar lg:flex" aria-hidden>
+        <div className="engraving h-[min(72vh,40rem)]" />
       </div>
     </div>
   )
